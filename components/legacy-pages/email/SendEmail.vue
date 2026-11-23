@@ -156,12 +156,23 @@
                     </label>
                     <label v-if="selectedRewardType === '5'" class="email-field email-equipment-quality">
                         <span>คุณภาพอุปกรณ์</span>
-                        <bs-select v-model="selectedEquipmentQuality">
+                        <bs-select v-model="selectedEquipmentQuality" @change="selectedEquipmentStarLevel = ''">
                             <bs-option
                                 v-for="quality in equipmentQualities"
                                 :key="quality.value"
                                 :label="quality.label"
                                 :value="quality.value"
+                            ></bs-option>
+                        </bs-select>
+                    </label>
+                    <label v-if="selectedRewardType === '5'" class="email-field email-equipment-star">
+                        <span>ระดับดาว</span>
+                        <bs-select v-model="selectedEquipmentStarLevel">
+                            <bs-option
+                                v-for="starLevel in equipmentStarLevels"
+                                :key="starLevel.value"
+                                :label="starLevel.label"
+                                :value="starLevel.value"
                             ></bs-option>
                         </bs-select>
                     </label>
@@ -256,9 +267,11 @@
                                 </span>
                                 <span class="email-item-copy">
                                     <span class="email-item-title">{{ item.name }}</span>
+                                    <span v-if="item.starLevel" class="email-item-star">{{ item.starLevel }} ดาว</span>
                                 </span>
                             </div>
                             <div class="email-template-reward-details">
+                                <span v-if="item.starLevel">{{ item.starLevel }} ดาว</span>
                                 <span v-if="item.quantity">จำนวน {{ item.quantity }}</span>
                                 <span v-if="item.year">ปี {{ item.year }}</span>
                             </div>
@@ -296,6 +309,7 @@
                             </span>
                             <span class="email-item-copy">
                                 <span class="email-item-title">{{ item.name || `ID ${item.id}` }}</span>
+                                <span v-if="item.starLevel" class="email-item-star">{{ item.starLevel }} ดาว</span>
                             </span>
                         </label>
                         <div v-if="selectedReward(item)" class="email-selected-options">
@@ -395,6 +409,7 @@ const DEFAULT_EMAIL_CONTENT = 'ขออภัยในความไม่ส�
                 isRestoringEmailSettings: false,
                 selectedRewardType: '2',
                 selectedEquipmentQuality: '',
+                selectedEquipmentStarLevel: '',
                 selectedRewards: [],
                 equipmentQualities: [
                     { value: '', label: 'ทุกคุณภาพ' },
@@ -504,6 +519,17 @@ const DEFAULT_EMAIL_CONTENT = 'ขออภัยในความไม่ส�
             customContent () {
                 return this.form.mailId === '1'
             },
+            equipmentStarLevels () {
+                const available = new Set(this.itemCatalog
+                    .filter(item => item.rewardType === '5'
+                        && (!this.selectedEquipmentQuality || String(item.quality) === this.selectedEquipmentQuality))
+                    .map(item => Number(item.starLevel))
+                    .filter(starLevel => Number.isInteger(starLevel) && starLevel > 0))
+                return [{ value: '', label: 'เลือกระดับดาว' }, ...[...available].sort((a, b) => a - b).map(starLevel => ({
+                    value: String(starLevel),
+                    label: String(starLevel) + ' ดาว'
+                }))]
+            },
             emailSettingsToRemember () {
                 return {
                     emailType: this.form.emailType,
@@ -564,6 +590,7 @@ const DEFAULT_EMAIL_CONTENT = 'ขออภัยในความไม่ส�
                         key: `template:${rewardType}:${id}:${index}`,
                         name: item?.name || getThaiItemName(id) || `ID ${id}`,
                         iconUrl: item?.iconUrl || null,
+                        starLevel: item?.starLevel,
                         quantity,
                         year: rewardType === '3' ? parameters[0] || '' : ''
                     }
@@ -718,6 +745,10 @@ const DEFAULT_EMAIL_CONTENT = 'ขออภัยในความไม่ส�
                         || !this.selectedEquipmentQuality
                         || String(item.quality) === this.selectedEquipmentQuality
                     )
+                    && (
+                        rewardType !== '5'
+                        || (this.selectedEquipmentStarLevel && String(item.starLevel) === this.selectedEquipmentStarLevel)
+                    )
                 )
             },
             rewardKey (item) {
@@ -730,12 +761,18 @@ const DEFAULT_EMAIL_CONTENT = 'ขออภัยในความไม่ส�
                 return this.selectedRewards.find(reward => reward.key === this.rewardKey(item))
             },
             toggleReward (item, checked) {
+                if (checked && item.rewardType === '5' && (!this.selectedEquipmentStarLevel || String(item.starLevel) !== this.selectedEquipmentStarLevel)) {
+                    BsMessage.error('เลือกระดับดาวของอุปกรณ์ก่อนเพิ่มรายการ')
+                    return
+                }
                 const key = this.rewardKey(item)
                 if (checked && !this.isRewardSelected(item)) {
                     this.selectedRewards.push({
                         key,
                         id: item.id,
                         rewardType: item.rewardType,
+                        quality: item.quality,
+                        starLevel: item.starLevel,
                         quantity: '1',
                         params: ['', '', '']
                     })
@@ -911,6 +948,15 @@ const DEFAULT_EMAIL_CONTENT = 'ขออภัยในความไม่ส�
                     BsMessage.error(`ปีวงแหวนวิญญาณ ID ${incompleteSoulRing.id} ต้องเป็นจำนวนเต็มระหว่าง 1 ถึง ${MAX_SOUL_RING_YEAR}`)
                     return
                 }
+                const incompleteEquipment = this.selectedRewards.find(reward =>
+                    reward.rewardType === '5'
+                    && (!Number.isSafeInteger(Number(reward.quality)) || !Number.isSafeInteger(Number(reward.starLevel)))
+                )
+                if (incompleteEquipment) {
+                    this.selectedRewardType = '5'
+                    BsMessage.error('อุปกรณ์ ID ' + incompleteEquipment.id + ' ไม่มีข้อมูลคุณภาพหรือระดับดาวจาก Game Server กรุณาโหลดรายการใหม่')
+                    return
+                }
                 if (this.customContent && this.ringEmailCount > 0) {
                     const recipientCount = this.form.emailType === 'personalemail'
                         ? this.form.uidList.split('|').filter(entry => entry.trim()).length
@@ -925,6 +971,13 @@ const DEFAULT_EMAIL_CONTENT = 'ขออภัยในความไม่ส�
                 }
 
                 const rewards = this.selectedRewards.map(reward => this.buildReward(reward))
+                const equipmentSelections = this.selectedRewards
+                    .filter(reward => reward.rewardType === '5')
+                    .map(reward => ({
+                        id: reward.id,
+                        quality: Number(reward.quality),
+                        starLevel: Number(reward.starLevel),
+                    }))
                 const params = this.form.emailType === 'allserver'
                     ? this.customContent
                         ? {
@@ -934,14 +987,16 @@ const DEFAULT_EMAIL_CONTENT = 'ขออภัยในความไม่ส�
                             title: this.form.title.trim(),
                             senderName: this.form.senderName.trim(),
                             content: this.form.content,
-                            rewards
+                            rewards,
+                            equipmentSelections
                         }
                         : {
                             channel: this.selectedEmailChannel,
                             emailType: this.form.emailType,
                             mailId: this.form.mailId.trim(),
                             serverId: this.allServers ? '0' : this.selectedServer,
-                            rewards
+                            rewards,
+                            equipmentSelections
                         }
                     : this.customContent
                         ? {
@@ -952,7 +1007,8 @@ const DEFAULT_EMAIL_CONTENT = 'ขออภัยในความไม่ส�
                             title: this.form.title.trim(),
                             senderName: this.form.senderName.trim(),
                             content: this.form.content,
-                            rewards
+                            rewards,
+                            equipmentSelections
                         }
                         : {
                             channel: getCookie('channel') === '*' ? '' : getCookie('channel'),
@@ -960,7 +1016,8 @@ const DEFAULT_EMAIL_CONTENT = 'ขออภัยในความไม่ส�
                             mailId: this.form.mailId.trim(),
                             serverId: this.selectedServer,
                             uidList: this.form.uidList.trim(),
-                            rewards
+                            rewards,
+                            equipmentSelections
                         }
 
                 this.sending = true
@@ -1193,6 +1250,17 @@ const DEFAULT_EMAIL_CONTENT = 'ขออภัยในความไม่ส�
 .email-equipment-quality {
     flex: 0 1 190px;
     max-width: 220px;
+}
+
+.email-equipment-star {
+    flex: 0 1 150px;
+    max-width: 180px;
+}
+
+.email-item-star {
+    color: var(--bs-secondary-color);
+    font-size: 0.75rem;
+    font-weight: 600;
 }
 
 .email-picker-quantity {

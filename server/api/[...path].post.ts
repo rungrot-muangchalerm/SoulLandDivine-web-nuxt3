@@ -7,6 +7,7 @@ import { getAdminSession } from '../utils/admin-session'
 import { sendGamePacket } from '../utils/game-server'
 import { recordOperationLog as writeOperationLog } from '../utils/operation-log'
 import { enqueueCustomEmail } from '../utils/custom-email-queue'
+import { getEmailEquipmentSelectionError } from '../utils/email-equipment'
 import {
   getEmailRewardBatches,
   MAX_EMAIL_REWARD_BATCH_LENGTH,
@@ -91,6 +92,13 @@ function validEmailReward(value: string) {
   return numericValues.every((item) =>
     Number.isSafeInteger(Number(item)) && Number(item) <= 2147483647,
   )
+}
+
+function validateEmailEquipmentSelections(rewards: string[], selections: unknown) {
+  const error = getEmailEquipmentSelectionError(rewards, selections)
+  if (error) {
+    throw createError({ statusCode: 400, message: error })
+  }
 }
 
 function isSoulRingReward(reward: string) {
@@ -428,6 +436,7 @@ export default defineEventHandler(async (event) => {
     if (rewards.some((item) => item.length > MAX_EMAIL_REWARD_BATCH_LENGTH || !validEmailReward(item))) {
       throw createError({ statusCode: 400, message: 'ข้อมูลรางวัลไม่ถูกต้อง' })
     }
+    validateEmailEquipmentSelections(rewards, body.equipmentSelections)
   }
 
   if (['welfare/searchPlayer', 'welfare/addPlayer', 'welfare/deletePlayer'].includes(route)) {
@@ -536,6 +545,7 @@ export default defineEventHandler(async (event) => {
     )) {
       throw createError({ statusCode: 400, message: 'ข้อมูลรางวัลไม่ถูกต้อง' })
     }
+    validateEmailEquipmentSelections(rewards, body.equipmentSelections)
     let targets: Array<{ serverId: number; uid: number }>
     if (emailType === 'allserver') {
       const selectedServer = String(body.serverId ?? '').trim()

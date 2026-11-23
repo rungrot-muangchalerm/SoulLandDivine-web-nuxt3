@@ -12,6 +12,7 @@ import rewardCatalog from '../../../data/email-reward-catalog.json'
 import itemNames from '../../../data/item-names-th.json'
 import soulRingNames from '../../../data/soul-ring-names-th.json'
 import { getEquipmentQuality } from '../../utils/equipment-quality'
+import { getEquipmentStarLevel } from '../../utils/email-equipment'
 import { getAdminSession } from '../../utils/admin-session'
 import { getGameDatabase } from '../../utils/database'
 
@@ -25,6 +26,7 @@ interface EmailItem {
   iconUrl: string | null
   name?: string
   quality?: number
+  starLevel?: number
 }
 
 const clientItemNamesByType: Record<string, Record<string, string>> = clientItemNames
@@ -180,6 +182,7 @@ export default defineEventHandler(async (event) => {
         iconUrl: getIconUrl(match[1], match[2]),
         name: getItemName(match[1], match[2]),
         quality: match[2] === '5' ? getEquipmentQuality(match[1]) : undefined,
+        starLevel: match[2] === '5' ? getEquipmentStarLevel(match[1]) : undefined,
       })
     }
   }
@@ -193,6 +196,7 @@ export default defineEventHandler(async (event) => {
         || getThaiName(soulRingNames[reward.id as keyof typeof soulRingNames])
         || getThaiName(itemNames[reward.id as keyof typeof itemNames]),
       quality: reward.rewardType === '5' ? getEquipmentQuality(reward.id) : undefined,
+      starLevel: reward.rewardType === '5' ? getEquipmentStarLevel(reward.id) : undefined,
     })
   }
 
@@ -206,6 +210,7 @@ export default defineEventHandler(async (event) => {
         iconUrl: getIconUrl(id, rewardType),
         name,
         quality: rewardType === '5' ? getEquipmentQuality(id) : undefined,
+        starLevel: rewardType === '5' ? getEquipmentStarLevel(id) : undefined,
       })
     }
   }
