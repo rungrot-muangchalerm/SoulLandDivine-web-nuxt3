@@ -10,7 +10,8 @@ npm-debug.log*
 legacy
 /icons_renamed
 /key/
-tests/
+tests/*
+!tests/client-diagnostics.test.js
 
 # Generated game configuration data; review selected tables before tracking seed data.
 /database/game-config-seed.sql

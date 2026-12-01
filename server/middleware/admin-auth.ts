@@ -6,6 +6,7 @@ const publicApiPaths = new Set([
   '/api/logout',
   '/api/set/searchChannel',
   '/api/client-config',
+  '/api/client-diagnostics',
   '/api/client-update/manifest',
   '/api/client-update/download/windows',
   '/api/client-update/download/android',
