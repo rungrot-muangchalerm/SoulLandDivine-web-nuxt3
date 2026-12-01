@@ -3,12 +3,13 @@ const closedCampTime = '0:00:00:00'
 
 export const PROTECTED_RECHARGE_ACTIVITY_IDS = [1, 6, 7, 8]
 export const GACHA_LINKED_RECHARGE_ACTIVITY_IDS = [
-  32, 33, 241, 25, 27, 31, 243, 34, 35, 43, 46, 47, 53, 54, 56, 57, 79, 109, 110, 117, 121,
+  18, 32, 33, 241, 25, 27, 31, 243, 34, 35, 43, 46, 47, 53, 54, 56, 57, 79, 109, 110, 117, 121,
   126, 127, 128, 131, 271, 133, 137, 272, 144, 145, 146, 147, 148, 149, 150, 151, 157, 158,
   160, 260, 163, 164, 166, 901, 902, 903, 242, 1123, 1124,
 ]
 
 const gachaLinkedRechargeActivityInfo: Record<number, { gachaId: number; activityName: string; gachaName: string }> = {
+  18: { gachaId: 42, activityName: 'กิจกรรมอาหยินเจ็ดวัน', gachaName: 'อาหยินร่างเทพ' },
   32: { gachaId: 42, activityName: 'กิจกรรมเงินคราม', gachaName: 'อาหยินร่างเทพ' },
   33: { gachaId: 42, activityName: 'กิจกรรมเงินคราม', gachaName: 'อาหยินร่างเทพ' },
   241: { gachaId: 6, activityName: 'เติมเงินรายวัน', gachaName: 'แม่มดสมุทร' },

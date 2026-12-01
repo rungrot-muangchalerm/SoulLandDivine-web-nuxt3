@@ -108,17 +108,17 @@ test('deity recruitment pool 42 controls the Ayin group and hides retired pool 2
   assert.equal(links.getGachaScheduleControllerId(4), 42)
   assert.deepEqual(links.getGachaScheduleFollowers(42), [4])
   assert.deepEqual(links.getGachaScheduleActivities(24), [])
-  assert.deepEqual(links.getGachaScheduleActivities(42), [32, 33, 126, 137, 151])
+  assert.deepEqual(links.getGachaScheduleActivities(42), [18, 32, 33, 126, 137, 151])
   assert.equal(links.isGachaSchedulePoolHidden(24), true)
 })
 
 const type16PoolByActivityId = new Map([
-  [32, 42], [27, 5], [31, 6], [35, 7], [43, 8], [47, 9], [54, 10], [57, 11],
+  [18, 42], [27, 5], [31, 6], [35, 7], [43, 8], [47, 9], [54, 10], [57, 11],
   [110, 12], [117, 13], [127, 15], [79, 17], [133, 19], [145, 21], [147, 23],
   [150, 25], [157, 26], [163, 29], [902, 99], [1124, 103],
 ])
 const type16ControllerByActivityId = new Map([
-  [32, 42], [27, 44], [31, 6], [35, 7], [43, 8], [47, 9], [54, 43], [57, 11],
+  [18, 42], [27, 44], [31, 6], [35, 7], [43, 8], [47, 9], [54, 43], [57, 11],
   [110, 12], [117, 13], [127, 15], [79, 17], [133, 19], [145, 21], [147, 23],
   [150, 99], [157, 26], [163, 29], [902, 99], [1124, 103],
 ])
@@ -131,7 +131,7 @@ function parseXmlRows(xml) {
 
 test('every Type 16 Hero Seven Day activity points at its real DrawTime pool', () => {
   const clientFile = new URL('../../SoulLandDivine-client/Assets/Resources/XML/Server/Recharge/RechargeGiftTab.xml', import.meta.url)
-  const drawTimeFile = new URL('../../SoulLandDivine-server/RuntimeData/Data/XML/Draw/DrawTime.xml', import.meta.url)
+  const drawTimeFile = new URL('../../SoulLandDivine-server/Data/XML/Draw/DrawTime.xml', import.meta.url)
   assert.ok(existsSync(clientFile), 'client RechargeGiftTab.xml exists')
   assert.ok(existsSync(drawTimeFile), 'server DrawTime.xml exists')
   const activities = parseXmlRows(readFileSync(clientFile, 'utf8')).filter((row) => row.GiftType === '16')
@@ -210,13 +210,17 @@ test('Luosha Land activity 1123 is exclusively controlled by poison gacha 103', 
 })
 
 
-test('ThemeBoss ID 10–20 stay independently schedulable; relocated Ayin tabs 32 and 33 follow Gacha 42', () => {
+test('ThemeBoss rows stay independently schedulable and Ayin activities follow Gacha 42', () => {
   assert.deepEqual(overrides.PROTECTED_RECHARGE_ACTIVITY_IDS, [1, 6, 7, 8])
-  for (let rowId = 10; rowId <= 20; rowId++) {
+  const tabs = new URL('../../SoulLandDivine-server/Data/XML/Recharge/RechargeGiftTab.xml', import.meta.url)
+  const rows = parseXmlRows(readFileSync(tabs, 'utf8'))
+  const themeBossIds = rows.filter(row => row.GiftType === '11').map(row => Number(row.id))
+  assert.ok(themeBossIds.length > 0)
+  for (const rowId of themeBossIds) {
     assert.equal(overrides.isProtectedRechargeActivity('recharge-tabs', rowId), false, 'ThemeBoss row ' + rowId + ' must not be permanent')
     assert.equal(overrides.isGachaLinkedRechargeActivity('recharge-tabs', rowId), false, 'ThemeBoss row ' + rowId + ' must not be Gacha-linked')
   }
-  for (const rowId of [32, 33]) {
+  for (const rowId of [18, 32, 33]) {
     assert.equal(overrides.isGachaLinkedRechargeActivity('recharge-tabs', rowId), true)
     assert.match(overrides.getGachaLinkedRechargeActivityNotice('recharge-tabs', rowId), /ID 42/)
     assert.ok(links.getGachaScheduleActivities(42).includes(rowId))
