@@ -199,6 +199,9 @@ export function updateGachaPoolSchedule(xml: string, poolId: number, beginTime: 
   // Manual GM dates replace every legacy schedule, including week-based windows.
   updatedTag = setAttribute(updatedTag, 'BeginWeekTime', '')
   updatedTag = setAttribute(updatedTag, 'EndWeekTime', '')
+  updatedTag = setAttribute(updatedTag, 'CycleStartUnix', '0')
+  updatedTag = setAttribute(updatedTag, 'CycleOpenDays', '0')
+  updatedTag = setAttribute(updatedTag, 'CyclePeriodDays', '0')
   return `${xml.slice(0, match.index)}${updatedTag}${xml.slice(match.index! + match[0].length)}`
 }
 
