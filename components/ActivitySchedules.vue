@@ -17,7 +17,7 @@ import {
   isActivityForceClosed,
 } from '~/utils/activity-schedule-overrides'
 import { isVisibleInActivityManagement } from '~/utils/activity-schedule-visibility.mjs'
-import { sortActivitiesById } from '~/utils/activity-id-sort.mjs'
+import { sortActivitiesById, sortActivitiesByImage } from '~/utils/activity-id-sort.mjs'
 
 interface ScheduleField {
   key: string
@@ -96,10 +96,10 @@ const selectedActivity = computed(() => isDetailView.value
 const selectedActivityConfig = computed(() => selectedActivity.value
   ? configs.value.find((config) => config.id === selectedActivity.value?.configId)
   : undefined)
-const configRows = computed(() => sortActivitiesById(activities.value
+const configRows = computed(() => activities.value
   .filter(matchesActivityKind)
   .filter((activity) => selectedConfigId.value === allConfigsId || activity.configId === selectedConfigId.value)
-))
+)
 const resultCount = computed(() => configRows.value.length)
 
 function bossFollowersFor(activity: ScheduleRow) {
@@ -115,7 +115,7 @@ async function loadSchedules() {
   successMessage.value = ''
   try {
     const result = await $fetch<{ configs: ScheduleConfig[]; activities: ScheduleRow[] }>('/api/activities')
-    const managedActivities = result.activities.filter(
+    const managedActivities = sortActivitiesByImage(result.activities).filter(
       activity => isVisibleInActivityManagement(activity)
         && !isControlledRechargeActivity(activity.configId, activity.id),
     )
@@ -505,8 +505,8 @@ onMounted(loadSchedules)
       ไม่พบกิจกรรมที่ตรงกับตัวกรอง
     </div>
 
-    <div v-else-if="!isDetailView" class="row g-3 activity-card-list">
-      <div v-for="activity in configRows" :key="rowKey(activity)" class="col-12">
+    <div v-else-if="!isDetailView" class="row g-3">
+      <div v-for="activity in configRows" :key="rowKey(activity)" class="col-12 col-xl-6">
         <article class="card h-100 activity-card">
           <div class="activity-card-media" :class="{ 'activity-card-media--empty': !activity.imageUrl }">
             <img
@@ -566,10 +566,6 @@ onMounted(loadSchedules)
 </template>
 
 <style scoped>
-.activity-card-list {
-  max-width: 820px;
-}
-
 .activity-card-media {
   position: relative;
   overflow: hidden;
