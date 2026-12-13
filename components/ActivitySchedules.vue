@@ -103,10 +103,10 @@ const configRows = computed(() => sortActivitiesById(activities.value
 const resultCount = computed(() => configRows.value.length)
 
 function bossFollowersFor(activity: ScheduleRow) {
-  return [
+  return sortActivitiesById([
     ...getBossLinkedRechargeActivities('recharge-tabs', activity.id, linkedActivities.value),
     ...getSuperSalesLinkedShreklandActivities('recharge-tabs', activity.id, linkedActivities.value),
-  ]
+  ])
 }
 
 async function loadSchedules() {
@@ -505,8 +505,8 @@ onMounted(loadSchedules)
       ไม่พบกิจกรรมที่ตรงกับตัวกรอง
     </div>
 
-    <div v-else-if="!isDetailView" class="row g-3">
-      <div v-for="activity in configRows" :key="rowKey(activity)" class="col-12 col-xl-6">
+    <div v-else-if="!isDetailView" class="row g-3 activity-card-list">
+      <div v-for="activity in configRows" :key="rowKey(activity)" class="col-12">
         <article class="card h-100 activity-card">
           <div class="activity-card-media" :class="{ 'activity-card-media--empty': !activity.imageUrl }">
             <img
@@ -566,6 +566,10 @@ onMounted(loadSchedules)
 </template>
 
 <style scoped>
+.activity-card-list {
+  max-width: 820px;
+}
+
 .activity-card-media {
   position: relative;
   overflow: hidden;
