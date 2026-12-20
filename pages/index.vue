@@ -31,6 +31,8 @@ interface UpdateManifest {
   version: string
   releaseNotes: string
   downloadPath: string
+  size: number
+  sha256: string
 }
 
 interface PlatformRelease {
@@ -138,6 +140,7 @@ const { data: releases, pending } = await useAsyncData('public-client-downloads'
                 </a>
                 <span v-else class="download-button disabled" aria-disabled="true">ยังไม่พร้อมให้ดาวน์โหลด</span>
                 <small class="platform-note">Windows 10 ขึ้นไป · Installer</small>
+                <InstallerCheck v-if="releases?.windows.manifest" :manifest="releases.windows.manifest" />
               </article>
 
               <article class="platform-card">
@@ -167,6 +170,7 @@ const { data: releases, pending } = await useAsyncData('public-client-downloads'
                 </a>
                 <span v-else class="download-button disabled" aria-disabled="true">ยังไม่พร้อมให้ดาวน์โหลด</span>
                 <small class="platform-note">ไฟล์ APK · อาจต้องอนุญาตติดตั้งจากแหล่งนี้</small>
+                <InstallerCheck v-if="releases?.android.manifest" :manifest="releases.android.manifest" />
               </article>
             </div>
             <p class="download-footnote">
