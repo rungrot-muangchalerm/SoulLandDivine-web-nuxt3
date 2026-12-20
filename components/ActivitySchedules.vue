@@ -17,7 +17,7 @@ import {
   isActivityForceClosed,
 } from '~/utils/activity-schedule-overrides'
 import { isVisibleInActivityManagement } from '~/utils/activity-schedule-visibility.mjs'
-import { sortActivitiesById } from '~/utils/activity-id-sort.mjs'
+import { sortActivitiesById, sortActivitiesByImage } from '~/utils/activity-id-sort.mjs'
 
 interface ScheduleField {
   key: string
@@ -96,17 +96,17 @@ const selectedActivity = computed(() => isDetailView.value
 const selectedActivityConfig = computed(() => selectedActivity.value
   ? configs.value.find((config) => config.id === selectedActivity.value?.configId)
   : undefined)
-const configRows = computed(() => sortActivitiesById(activities.value
+const configRows = computed(() => activities.value
   .filter(matchesActivityKind)
   .filter((activity) => selectedConfigId.value === allConfigsId || activity.configId === selectedConfigId.value)
-))
+)
 const resultCount = computed(() => configRows.value.length)
 
 function bossFollowersFor(activity: ScheduleRow) {
-  return [
+  return sortActivitiesById([
     ...getBossLinkedRechargeActivities('recharge-tabs', activity.id, linkedActivities.value),
     ...getSuperSalesLinkedShreklandActivities('recharge-tabs', activity.id, linkedActivities.value),
-  ]
+  ])
 }
 
 async function loadSchedules() {
@@ -115,7 +115,7 @@ async function loadSchedules() {
   successMessage.value = ''
   try {
     const result = await $fetch<{ configs: ScheduleConfig[]; activities: ScheduleRow[] }>('/api/activities')
-    const managedActivities = result.activities.filter(
+    const managedActivities = sortActivitiesByImage(result.activities).filter(
       activity => isVisibleInActivityManagement(activity)
         && !isControlledRechargeActivity(activity.configId, activity.id),
     )
