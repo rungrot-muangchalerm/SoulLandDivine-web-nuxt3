@@ -150,7 +150,7 @@ const { data: releases, pending } = await useAsyncData('public-client-downloads'
                 <div class="platform-copy">
                   <span class="platform-kicker">MOBILE</span>
                   <h3>Android</h3>
-                  <p>ติดตั้งเกมบนโทรศัพท์หรือแท็บเล็ต Android</p>
+                  <p>รองรับโทรศัพท์และแท็บเล็ตที่ใช้ Android 8.0 ขึ้นไป</p>
                 </div>
                 <div v-if="releases?.android.error" class="release-error" role="alert">
                   {{ releases.android.error }}
