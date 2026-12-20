@@ -14,8 +14,9 @@ const publicApiPaths = new Set([
 
 export default defineEventHandler(async (event) => {
   const pathname = getRequestURL(event).pathname
-  const isAndroidAsset = event.method === 'GET' && pathname.startsWith('/api/game-assets/android/')
-  if (!pathname.startsWith('/api/') || publicApiPaths.has(pathname) || isAndroidAsset) return
+  const isGameAsset = event.method === 'GET' && (pathname.startsWith('/api/game-assets/android/')
+    || pathname.startsWith('/api/game-assets/lua/'))
+  if (!pathname.startsWith('/api/') || publicApiPaths.has(pathname) || isGameAsset) return
 
   await getAdminSession(event)
 })
