@@ -15,9 +15,9 @@ function byteRange(header: string, size: number) {
 export async function sendClientFile(req: IncomingMessage, res: ServerResponse, file: FileHandle, size: number, sha256: string, platform: ClientUpdatePlatform) {
   const tag = '"' + sha256 + '"'
   res.setHeader('ETag', tag)
-  // Chrome on Android left holes in parallel APK downloads. Don't advertise
-  // ranges for APKs, but still honor explicit Range/If-Range requests below.
-  if (platform === 'windows') res.setHeader('Accept-Ranges', 'bytes')
+  // Chromium allows parallel downloads when this header is absent. Explicitly
+  // discourage splitting APKs, but still honor direct resume requests below.
+  res.setHeader('Accept-Ranges', platform === 'android' ? 'none' : 'bytes')
   res.setHeader('Cache-Control', 'private, no-cache, no-transform')
   const validator = req.headers['if-none-match']
   if (validator === '*' || validator?.split(',').some(value => value.trim().replace(/^W\//, '') === tag)) {
