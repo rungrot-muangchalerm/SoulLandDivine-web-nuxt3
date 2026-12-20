@@ -1,6 +1,7 @@
 import type { FileHandle } from 'node:fs/promises'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { pipeline } from 'node:stream/promises'
+import type { ClientUpdatePlatform } from './client-updates'
 
 // Serve one range. Ignore multipart and unknown ranges as a normal GET.
 function byteRange(header: string, size: number) {
@@ -11,10 +12,12 @@ function byteRange(header: string, size: number) {
   return { start, end }
 }
 
-export async function sendClientFile(req: IncomingMessage, res: ServerResponse, file: FileHandle, size: number, sha256: string) {
+export async function sendClientFile(req: IncomingMessage, res: ServerResponse, file: FileHandle, size: number, sha256: string, platform: ClientUpdatePlatform) {
   const tag = '"' + sha256 + '"'
   res.setHeader('ETag', tag)
-  res.setHeader('Accept-Ranges', 'bytes')
+  // Chrome on Android left holes in parallel APK downloads. Don't advertise
+  // ranges for APKs, but still honor explicit Range/If-Range requests below.
+  if (platform === 'windows') res.setHeader('Accept-Ranges', 'bytes')
   res.setHeader('Cache-Control', 'private, no-cache, no-transform')
   const validator = req.headers['if-none-match']
   if (validator === '*' || validator?.split(',').some(value => value.trim().replace(/^W\//, '') === tag)) {

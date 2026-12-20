@@ -14,7 +14,7 @@ test('client download resumes, revalidates and closes interrupted transfers', { 
   const server = createServer(async (req, res) => {
     const file = await open(path)
     try {
-      await sendClientFile(req, res, file, (await file.stat()).size, 'abc')
+      await sendClientFile(req, res, file, (await file.stat()).size, 'abc', req.url === '/apk' ? 'android' : 'windows')
     } finally {
       await file.close()
       if (req.url === '/abort') closed.resolve(file.fd)
@@ -31,6 +31,17 @@ test('client download resumes, revalidates and closes interrupted transfers', { 
   assert.equal(head.headers.get('content-length'), '10')
   assert.equal(head.headers.get('accept-ranges'), 'bytes')
   assert.equal(head.headers.get('etag'), '"abc"')
+  const apkHead = await fetch(url + '/apk', { method: 'HEAD' })
+  assert.equal(apkHead.headers.get('accept-ranges'), null)
+  const apk = await fetch(url + '/apk')
+  assert.equal(apk.headers.get('accept-ranges'), null)
+  assert.equal(apk.headers.get('content-length'), '10')
+  assert.equal(await apk.text(), '0123456789')
+  const resume = await fetch(url + '/apk', { headers: { Range: 'bytes=4-', 'If-Range': apk.headers.get('etag') } })
+  assert.equal(resume.status, 206)
+  assert.equal(resume.headers.get('accept-ranges'), null)
+  assert.equal(resume.headers.get('content-range'), 'bytes 4-9/10')
+  assert.equal(await resume.text(), '456789')
   for (const [headers, status, body, range = null] of [
     [{}, 200, '0123456789'],
     [{ Range: 'bytes=4-', 'If-Range': '"abc"' }, 206, '456789', 'bytes 4-9/10'],

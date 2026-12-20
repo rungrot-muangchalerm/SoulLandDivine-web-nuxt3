@@ -30,7 +30,7 @@ export default defineEventHandler(async (event) => {
     }
     setHeader(event, 'content-type', platform === 'android' ? 'application/vnd.android.package-archive' : 'application/octet-stream')
     setHeader(event, 'content-disposition', `attachment; filename="${getClientUpdateFileName(platform)}"`)
-    await sendClientFile(event.node.req, event.node.res, file, info.size, manifest.sha256)
+    await sendClientFile(event.node.req, event.node.res, file, info.size, manifest.sha256, platform)
   } finally {
     await file.close()
   }
