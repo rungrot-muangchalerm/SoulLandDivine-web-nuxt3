@@ -136,6 +136,14 @@ test('Luosha Land activity 1123 is exclusively controlled by poison gacha 103', 
 })
 
 
+test('permanent gift tabs cannot be scheduled manually', () => {
+  for (const id of [15, 16, 20]) {
+    assert.equal(overrides.isControlledRechargeActivity('recharge-tabs', id), true)
+    assert.equal(overrides.isControlledRechargeActivity('recharge-time', id), false)
+    assert.match(overrides.getControlledRechargeActivityMessage('recharge-tabs', id), /กิจกรรมถาวร/)
+  }
+})
+
 test('ThemeBoss rows stay independently schedulable and deity activities follow Gacha 42', () => {
   assert.deepEqual(overrides.PROTECTED_RECHARGE_ACTIVITY_IDS, [1, 6, 7, 8])
   const tabs = new URL('../../SoulLandDivine-server/Data/XML/Recharge/RechargeGiftTab.xml', import.meta.url)
