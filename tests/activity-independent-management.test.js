@@ -40,5 +40,6 @@ test('current multi-row event types use independent client tabs rather than one 
   }
 
   const manager = readFileSync(rechargeManagerFile, 'utf8')
-  assert.match(manager, /if rechargeGiftData\.separateTab then[\s\S]*?rechargeGiftTabById\[tonumber\(rechargeGiftData\.id\)\] = rechargeGiftData/)
+  assert.match(manager, /if rechargeGiftData\.separateTab or not seenType\[rechargeGiftData\.giftType\] then\s+table\.insert\(self\.rechargeGiftTabList, rechargeGiftData\)/)
+  assert.doesNotMatch(manager, /self\.rechargeGiftTabList\[rechargeGiftData\.giftType\]/)
 })

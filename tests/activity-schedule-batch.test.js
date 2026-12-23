@@ -23,6 +23,6 @@ test('AdminAPI batch endpoint remains atomic for trusted multi-row updates', () 
 
   assert.ok(endpoint)
   assert.equal((endpoint.match(/UpdateSchedules\(/g) || []).length, 1)
-  assert.equal((endpoint.match(/ReloadActivityScheduleAsync\(/g) || []).length, 1)
+  assert.equal((endpoint.match(/ReloadGameServersAsync\(/g) || []).length, 1)
   assert.equal((batchMethod.match(/PersistDocuments\(/g) || []).length, 1)
 })

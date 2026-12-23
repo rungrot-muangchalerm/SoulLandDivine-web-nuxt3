@@ -1,5 +1,4 @@
 import { fetchGameAdminApi } from './game-admin-api'
-import { getGachaScheduleControllerId } from '../../utils/gacha-schedule-links'
 
 export interface GachaPool {
   id: number
@@ -8,6 +7,8 @@ export interface GachaPool {
   beginTime: string
   endTime: string
   active: boolean
+  slot: number
+  activities: number[]
   imageUrl?: string
 }
 
@@ -53,7 +54,7 @@ const gachaPoolNames: Record<number, string> = {
   1: 'รับสมัครหายาก',
   2: 'รับสมัครเพื่อน',
   3: 'ฮ่าวเทียนจุติ',
-  4: 'รับสมัครธีม — อาหยิน (ตามตู้เทพ ID 42)',
+  4: 'รับสมัครธีม — อาหยิน',
   5: 'รับสมัครธีม — เชียนเริ่นเสวี่ย',
   6: 'รับสมัครธีม — แม่มดสมุทร',
   7: 'รับสมัครธีม — ถังเลี่ย',
@@ -78,7 +79,7 @@ const gachaPoolNames: Record<number, string> = {
   29: 'รับสมัครธีมหลัก — ไต้เหวยซือ',
   40: 'รับสมัครเทพ — โพไซซี',
   41: 'รับสมัครเทพ — ถังซาน',
-  42: 'รับสมัครเทพ — อาหยิน (แกนหลัก)',
+  42: 'รับสมัครเทพ — อาหยิน',
   43: 'รับสมัครเทพ — ไต้มู่ไป๋',
   44: 'รับสมัครเทพ — เชียนเริ่นเสวี่ย',
   98: 'รับสมัครธีม — เสียวอู่',
@@ -147,9 +148,11 @@ function getPoolSchedule(match: RegExpMatchArray, now: Date): GachaPool {
     id: Number(values.id),
     type: values.Type || '',
     name: gachaPoolNames[Number(values.id)] || `ตู้กาชา ${values.id}`,
+    slot: Number(values.RotationSlot || 0),
+    activities: (values.RotationActivities || '').split(',').map(Number).filter(id => id > 0),
     beginTime,
     endTime,
-    active: Boolean(begin && end && now >= begin && now <= end),
+    active: Boolean(begin && end && now >= begin && now.getTime() < end.getTime() + 1000),
     imageUrl: gachaPoolImages[Number(values.id)],
   }
 }
@@ -158,6 +161,7 @@ export function getGachaPools(xml: string, now = new Date()) {
   return classTags(xml)
     .map((match) => getPoolSchedule(match, now))
     .filter((pool) => !permanentPoolIds.has(pool.id))
+    .sort((a,b) => (a.slot || Infinity) - (b.slot || Infinity) || a.id - b.id)
 }
 
 export function getGachaPool(xml: string, poolId: number, now = new Date()) {
@@ -169,40 +173,6 @@ export function getGachaPool(xml: string, poolId: number, now = new Date()) {
     throw createError({ statusCode: 400, statusMessage: 'ไม่พบตู้กาชาที่เลือก' })
   }
   return getPoolSchedule(matches[0], now)
-}
-
-function setAttribute(tag: string, name: string, value: string) {
-  const escapedValue = value
-    .replaceAll('&', '&amp;')
-    .replaceAll('"', '&quot;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-  const attribute = new RegExp(`\\b${name}\\s*=\\s*(["'])(.*?)\\1`)
-  if (attribute.test(tag)) {
-    return tag.replace(attribute, (_match, quote: string) => `${name}=${quote}${escapedValue}${quote}`)
-  }
-  return tag.replace(/\/?>$/, (ending) => ` ${name}="${escapedValue}"${ending}`)
-}
-
-export function updateGachaPoolSchedule(xml: string, poolId: number, beginTime: string, endTime: string) {
-  if (getGachaScheduleControllerId(poolId) !== poolId) {
-    throw createError({ statusCode: 409, statusMessage: `ตู้ ID ${poolId} ถูกควบคุมตามตู้หลัก ID ${getGachaScheduleControllerId(poolId)}` })
-  }
-  const matches = classTags(xml).filter((match) => Number(attributes(match[0]).id) === poolId)
-  if (matches.length !== 1) {
-    throw createError({ statusCode: 400, statusMessage: 'ไม่พบตู้กาชาที่เลือก' })
-  }
-  const match = matches[0]
-  let updatedTag = setAttribute(setAttribute(match[0], 'BeginTime', beginTime), 'EndTime', endTime)
-  updatedTag = setAttribute(updatedTag, 'OpenServerBeginTime', '')
-  updatedTag = setAttribute(updatedTag, 'OpenServerEndTime', '')
-  // Manual GM dates replace every legacy schedule, including week-based windows.
-  updatedTag = setAttribute(updatedTag, 'BeginWeekTime', '')
-  updatedTag = setAttribute(updatedTag, 'EndWeekTime', '')
-  updatedTag = setAttribute(updatedTag, 'CycleStartUnix', '0')
-  updatedTag = setAttribute(updatedTag, 'CycleOpenDays', '0')
-  updatedTag = setAttribute(updatedTag, 'CyclePeriodDays', '0')
-  return `${xml.slice(0, match.index)}${updatedTag}${xml.slice(match.index! + match[0].length)}`
 }
 
 export async function fetchDrawTimeXml() {

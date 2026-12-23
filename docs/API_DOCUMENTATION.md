@@ -174,51 +174,9 @@ curl -X POST "http://localhost:8082/rmPhoto?fileName=hero_001.png&token=<ADMIN_A
 
 #### `GET /api/gacha/time`
 
-อ่านไฟล์ `Bin/Data/XML/Draw/DrawTime.xml`
+อ่านตารางที่เซิร์ฟเวอร์คำนวณจากวันเปิดเซิร์ฟเวอร์ในเขตเวลาไทย ตู้หมุนเวียน 30 ตู้ ตู้ละ 7 วัน ครบ 210 วันจะเริ่มรอบใหม่อัตโนมัติ
 
-**ตัวอย่าง (cURL):**
-```bash
-curl -X GET "http://localhost:8082/api/gacha/time?token=<ADMIN_API_TOKEN>"
-```
-
-**Response:** XML content (`application/xml`)
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<DrawTime>
-  ...
-</DrawTime>
-```
-
----
-
-### เขียน/แก้ไข DrawTime.xml
-
-#### `POST /api/gacha/time`
-
-เขียนไฟล์ `DrawTime.xml` ใหม่ (ตรวจสอบความถูกต้องของ XML ก่อนบันทึก)
-
-**Request (JSON):**
-
-| Field | ประเภท | คำอธิบาย |
-|---|---|---|
-| `xmlContent` | String | เนื้อหา XML ทั้งไฟล์ |
-
-**ตัวอย่าง (cURL):**
-```bash
-curl -X POST "http://localhost:8082/api/gacha/time?token=<ADMIN_API_TOKEN>" \
-  -H "Content-Type: application/json" \
-  -d '{"xmlContent": "<?xml version=\"1.0\"?><DrawTime>...</DrawTime>"}'
-```
-
-**Response (สำเร็จ):**
-```json
-{ "code": 1, "message": "Gacha Time updated successfully" }
-```
-
-**Response (XML ไม่ถูกต้อง):**
-```json
-{ "code": 4, "message": "Invalid XML format or file lock" }
-```
+ผลลัพธ์เป็น XML ชนิด `application/xml` มี `RotationSlot` สำหรับลำดับตู้ `BeginTime` และ `EndTime` สำหรับรอบปัจจุบันหรือรอบถัดไป และ `RotationActivities` สำหรับกิจกรรมที่ผูกกับตู้ เว็บไม่มีช่องตั้งวันที่หรือ API เขียนตารางตู้
 
 ---
 
@@ -401,8 +359,7 @@ Server โหลด XML ใหม่หรือรีสตาร์ต
 | POST | `/up{Resource}` | อัปโหลดไฟล์ (photo, announcement, face, gamevideo, sound, recommendvideo, gatelist) | ✅ |
 | GET | `/down{Resource}` | ดาวน์โหลดไฟล์ (photos, announcement, face, gamevideo, detailphoto, radiocaster, radioinfo, gatelist) | ✅ |
 | POST | `/rmPhoto` | ลบรูปภาพ | ✅ |
-| GET | `/api/gacha/time` | อ่าน DrawTime.xml | ✅ |
-| POST | `/api/gacha/time` | เขียน DrawTime.xml | ✅ |
+| GET | `/api/gacha/time` | อ่านรอบกาชาตามอายุเซิร์ฟเวอร์ | ✅ |
 | GET | `/api/gacha/ratio` | อ่าน DrawHeroRatio.xml | ✅ |
 | POST | `/api/gacha/ratio` | เขียน DrawHeroRatio.xml | ✅ |
 | GET | `/api/activities/config/{configId}` | อ่าน XML กิจกรรมจาก allowlist | ✅ |

@@ -1,43 +1,21 @@
-# Live updates for rate-up pools
+# Server-age gacha rotation
 
-The GM page changes the running server's draw configuration, not client XML.
+The game uses the main server's ServerList.openTime, rounded down to midnight in Thailand.
+Slot 1 is pool 4. Each of the 30 slots lasts seven calendar days. Day 211 starts slot 1 again.
+Each pool has its own slot, even when the previous GM scheduler paired two pools.
+The opening date survives restarts. Downtime counts towards the rotation.
 
-## Applying this code change
+GachaRotation in ServerModels is shared with AdminAPI. It projects the current or next
+window over legacy runtime XML without rewriting it. Zone sends that schedule to clients
+and refreshes the linked activity windows at rollover. The bundled DrawTime.xml mirrors
+the slot order for clients before a live snapshot arrives. Update both copies and run
+the rotation tests when changing the order. No manually entered end date is required.
 
-Deploy the updated DLGM, AdminAPI, GlobalServerLib, ManagerServerLib,
-ServerShared and ZoneServerLib once, together with the server-authoritative
-client changes. This change has not been built or deployed by Codex, as requested.
-The new `updategacha` command requires the updated Global/Manager/Zone code.
-After that installation, pool and weight edits require no game-server restart.
+The admin page reads GET /api/gacha/time via GET /api/gacha/rate-up. The schedule has
+no write endpoint. Character weights and custom UP rules are managed separately.
+Release the server, client and web changes together to avoid legacy client restrictions.
 
-Do not overwrite the running configuration with the old RuntimeData templates:
-GM writes to the root configured by AdminAPI's RuntimeSettings:RootPath, normally
-`Game_Server/artifacts/Debug/Data/XML/Draw`. The checked-in
-`Game_Server/RuntimeData/Data/XML/Draw` files are deployment templates.
-
-## Update flow
-
-1. A GM switch writes an explicit Bangkok start/end interval. All legacy
-   OpenServer/Week constraints are cleared for that pool. Closing a previously
-   unused pool writes a complete interval in the past, not an empty start date.
-2. Schedule and character-weight saves both ask AdminAPI to reload live draw data.
-3. AdminAPI writes a complete XML file with atomic replacement and requests
-   `updategacha 0` through the authenticated GlobalServer GM endpoint.
-4. Global forwards the existing XML message with Type=2 to Managers; Managers
-   forward it to Zones without reinitializing unrelated systems.
-5. Zone reloads only the five draw config files on its game loop, preserves player
-   state/pity counters, and pushes new pool/payment snapshots to connected clients.
-   Invalid draw-library reloads restore the previous draw caches and log an error.
-6. Zone checks opening/closing/discount boundaries every second and pushes changes
-   even if the player stays on the main screen. The summon panel also requests
-   snapshots while open. GM refreshes its schedule every 10 seconds without
-   replacing unsaved drafts.
-
-The GM success message confirms the save and dispatch of the reload request;
-it is not an acknowledgement from each Zone. If the game does not change,
-inspect Zone's `DRAW XML update END` or `DRAW XML update failed` log and confirm
-all running binaries support Type=2. Do not fall back to a full `updatexml` for
-routine gacha edits.
+## Character weight updates
 
 Character rates are weights within the selected rarity, not overall percentages.
 Pity rules and rarity-tier probabilities are separate server settings. Any
@@ -51,10 +29,9 @@ and in-memory TypeScript execution; they do not contact the live game, change
 pool schedules, or send mail. Do not use the general test command as a substitute:
 the repository's separate sendmail tests can perform live operations.
 
-Live verification after deploying the binaries: keep a player logged in, open a
-pool from GM, change a character weight, close the pool, then test a short end
-time. The pool should disappear at the server deadline without disconnecting
-players or restarting a service. Confirm stale ticket/free quotes spend nothing.
+Verify the active slot and its linked activities against the Zone snapshot at midnight.
+Run tests/GachaRotationRegression.cs against the WSL runtime assemblies and data,
+then run BuildTools/test-hero-draw-visibility.lua for both client Lua trees.
 
 ## Independent custom UP pool (ID / Type 10000)
 
