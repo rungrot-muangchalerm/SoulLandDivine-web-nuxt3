@@ -416,7 +416,7 @@ onMounted(loadSchedules)
 
     <div v-if="loading" class="alert alert-info">กำลังโหลดตารางเวลากิจกรรม...</div>
     <div v-else-if="isDetailView && !selectedActivity" class="alert alert-secondary" role="status">
-      ไม่พบกิจกรรม ID {{ props.activityId }} หรือกิจกรรมนี้ถูกควบคุมผ่านหน้าตู้กาชา
+      ไม่พบกิจกรรม ID {{ props.activityId }} หรือเซิร์ฟเวอร์กำหนดเวลาให้กิจกรรมนี้ตามรอบตู้กาชา
     </div>
 
     <div v-else-if="isDetailView && selectedActivity" class="row">

@@ -67,8 +67,8 @@ onBeforeUnmount(() => {
   <section class="container-fluid">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
       <div>
-        <h1 class="h3 mb-1">จัดการตู้กาชาเรทอัพ</h1>
-        <p class="text-body-secondary mb-0">ตู้หมุนเวียนเริ่มตามวันเปิดเซิร์ฟเวอร์ ตู้ละ 7 วัน ครบ 30 ตู้แล้วเริ่มรอบใหม่ทุก 210 วัน · เวลาไทย</p>
+        <h1 class="h3 mb-1">ตารางตู้กาชาเรทอัพ</h1>
+        <p class="text-body-secondary mb-0">เซิร์ฟเวอร์กำหนดรอบอัตโนมัติตั้งแต่วันเปิดเซิร์ฟเวอร์ ตู้ละ 7 วัน ครบ 30 ตู้แล้วเริ่มรอบใหม่ทุก 210 วัน · เวลาไทย</p>
       </div>
       <button class="btn btn-outline-secondary" type="button" :disabled="loading" @click="loadSchedule">
         รีเฟรช
