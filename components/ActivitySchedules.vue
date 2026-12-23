@@ -34,6 +34,7 @@ interface ScheduleConfig {
 
 interface ScheduleRow {
   monthlyTheme?: boolean
+  serverManaged?: boolean
   giftType?: number
   giftTypeLabel?: string
   subType?: number
@@ -118,7 +119,7 @@ async function loadSchedules() {
     const result = await $fetch<{ configs: ScheduleConfig[]; activities: ScheduleRow[] }>('/api/activities')
     const managedActivities = sortActivitiesByImage(result.activities).filter(
       activity => isVisibleInActivityManagement(activity)
-        && !activity.monthlyTheme
+        && !activity.monthlyTheme && !activity.serverManaged
         && !isControlledRechargeActivity(activity.configId, activity.id),
     )
     linkedActivities.value = result.activities
@@ -192,7 +193,7 @@ async function setActivityAlwaysOpen(activity: ScheduleRow, active: boolean, eve
         fields = result.fields
         activity.durationDays = result.durationDays
       } else {
-        throw new Error('แพ็กนี้ไม่มีระยะเวลาเปิดที่กำหนดไว้ จึงไม่สามารถเปิดจากสวิตช์นี้ได้ เพื่อป้องกันการตั้งวันสิ้นสุดเป็น 9999')
+        throw new Error('แพ็กนี้ไม่มีระยะเวลาเปิดที่กำหนดไว้ จึงไม่สามารถเปิดจากสวิตช์นี้ได้')
       }
     } else {
       fields = getActivityOverrideFields(activity.configId, active, new Date())
@@ -367,7 +368,7 @@ function parseScheduleDate(value: string) {
 function getConfiguredDurationDays(startValue?: string, endValue?: string) {
   const start = startValue ? parseScheduleDate(startValue) : null
   const end = endValue ? parseScheduleDate(endValue) : null
-  if (!start || !end || start.getFullYear() >= 9999 || end.getFullYear() >= 9999 || end <= start) return undefined
+  if (!start || !end || end <= start) return undefined
 
   const startDay = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate())
   const endDay = Date.UTC(end.getFullYear(), end.getMonth(), end.getDate())

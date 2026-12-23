@@ -204,3 +204,16 @@ test('Super Sales never auto-links to Summer Day without a real dice product', (
   }
   const overrideText = readFileSync(new URL('../utils/activity-schedule-overrides.ts', import.meta.url), 'utf8')
 })
+
+test('date overrides cannot generate perpetual activity windows', () => {
+  const now = new Date(2027, 0, 1)
+  for (const config of ['recharge-time', 'direct-purchase-time', 'activity-info', 'special-activity',
+    'special-activity-table', 'overseas-activity', 'hunting-unlocks']) {
+    for (const active of [false, true]) {
+      assert.throws(() => overrides.getActivityOverrideFields(config, active, now), /Unsupported/)
+    }
+  }
+  assert.throws(() => overrides.getActivityOverrideFields('recharge-tabs', true, now), /duration/)
+  const closed = overrides.getActivityOverrideFields('recharge-tabs', false, now)
+  assert.equal(overrides.isActivityForceClosed('recharge-tabs', closed), true)
+})

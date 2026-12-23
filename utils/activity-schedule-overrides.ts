@@ -1,6 +1,5 @@
 import { linkedGachaPools } from './gacha-schedule-links'
 
-const permanentEnd = '9999-12-31 23:59:59'
 const closedCampTime = '0:00:00:00'
 
 export const PROTECTED_RECHARGE_ACTIVITY_IDS = [1, 6, 7, 8]
@@ -135,56 +134,11 @@ export function getActivityOverrideFields(
 ): Record<string, string> {
   const nowText = formatDateTime(now)
   switch (configId) {
-    case 'recharge-time':
-    case 'direct-purchase-time':
-      return {
-        ShowStart: active ? nowText : permanentEnd,
-        ShowEnd: permanentEnd,
-        ShowWeekStart: '',
-        ShowWeekEnd: '',
-        TabShowEnd: active ? permanentEnd : nowText,
-        GiveReward: active ? permanentEnd : nowText,
-      }
     case 'recharge-tabs':
-      return active
-        ? {
-            ShowStart: nowText,
-            ShowEnd: permanentEnd,
-            ShowWeekStart: '',
-            ShowWeekEnd: '',
-            TabShowEnd: permanentEnd,
-            GiveReward: permanentEnd,
-            OpenStart: '-1',
-            OpenEnd: '0',
-          }
-        : {
-            ShowStart: '',
-            ShowEnd: '',
-            ShowWeekStart: '',
-            ShowWeekEnd: '',
-            TabShowEnd: nowText,
-            GiveReward: nowText,
-            OpenStart: '-1',
-            OpenEnd: '0',
-          }
-    case 'activity-info':
+      if (active) throw new Error('A configured opening duration is required')
       return {
-        OpenStart: '-1',
-        OpenEnd: '0',
-        StartDate: active ? nowText : permanentEnd,
-        EndDate: permanentEnd,
-        StartTime: '00:00:00',
-        EndTime: '24:00:00',
-      }
-    case 'special-activity':
-      return { OpenStart: active ? nowText : permanentEnd, OpenEnd: permanentEnd }
-    case 'special-activity-table':
-      return { ShowStart: active ? nowText : permanentEnd, ShowEnd: permanentEnd }
-    case 'overseas-activity':
-      return {
-        ActivityStart: active ? nowText : permanentEnd,
-        ActivityEnd: permanentEnd,
-        TabShowEnd: permanentEnd,
+        ShowStart: '', ShowEnd: '', ShowWeekStart: '', ShowWeekEnd: '',
+        TabShowEnd: nowText, GiveReward: nowText, OpenStart: '-1', OpenEnd: '0',
       }
     case 'camp-timers':
       return {
@@ -199,8 +153,6 @@ export function getActivityOverrideFields(
       return active
         ? { StartTime: '00:00', EndTime: '24:00' }
         : { StartTime: '23:59', EndTime: '23:59' }
-    case 'hunting-unlocks':
-      return { OpenTime: active ? '2000-01-01 00:00:00' : permanentEnd }
     case 'wish-pool':
       return { OpenTime: active ? '0:0' : '36500:23' }
     default:
@@ -211,34 +163,7 @@ export function getActivityOverrideFields(
 export function isActivityAlwaysOpen(configId: string, fields: Record<string, string>) {
   switch (configId) {
     case 'recharge-tabs':
-    case 'recharge-time':
-    case 'direct-purchase-time':
-      return fields.ShowStart !== undefined
-        && fields.ShowStart !== ''
-        && fields.ShowStart !== permanentEnd
-        && fields.ShowEnd === permanentEnd
-        && fields.ShowWeekStart === ''
-        && fields.ShowWeekEnd === ''
-    case 'activity-info':
-      return fields.OpenStart === '-1'
-        && fields.OpenEnd === '0'
-        && fields.EndDate === permanentEnd
-        && fields.StartTime === '00:00:00'
-        && fields.EndTime === '24:00:00'
-        && fields.StartDate !== permanentEnd
-    case 'special-activity':
-      return fields.OpenStart !== undefined
-        && fields.OpenStart !== permanentEnd
-        && fields.OpenEnd === permanentEnd
-    case 'special-activity-table':
-      return fields.ShowStart !== undefined
-        && fields.ShowStart !== permanentEnd
-        && fields.ShowEnd === permanentEnd
-    case 'overseas-activity':
-      return fields.ActivityStart !== undefined
-        && fields.ActivityStart !== permanentEnd
-        && fields.ActivityEnd === permanentEnd
-        && fields.TabShowEnd === permanentEnd
+      return !fields.ShowStart && !fields.ShowEnd && Boolean(fields.ShowWeekStart) && !fields.ShowWeekEnd
     case 'camp-timers':
       return fields.BeginTime === '0:00:00:00' && fields.EndTime === '8:00:00:00'
     case 'integral-boss':
@@ -256,27 +181,14 @@ export function isActivityAlwaysOpen(configId: string, fields: Record<string, st
 
 export function isActivityForceClosed(configId: string, fields: Record<string, string>) {
   switch (configId) {
-    case 'recharge-time':
-    case 'direct-purchase-time':
-      return fields.ShowStart === permanentEnd && fields.ShowEnd === permanentEnd
     case 'recharge-tabs':
-      return fields.ShowStart === '' && fields.ShowEnd === ''
-    case 'activity-info':
-      return fields.StartDate === permanentEnd && fields.EndDate === permanentEnd
-    case 'special-activity':
-      return fields.OpenStart === permanentEnd && fields.OpenEnd === permanentEnd
-    case 'special-activity-table':
-      return fields.ShowStart === permanentEnd && fields.ShowEnd === permanentEnd
-    case 'overseas-activity':
-      return fields.ActivityStart === permanentEnd && fields.ActivityEnd === permanentEnd
+      return fields.ShowStart === '' && fields.ShowEnd === '' && !fields.ShowWeekStart
     case 'camp-timers':
       return fields.BeginTime === closedCampTime && fields.EndTime === closedCampTime
     case 'integral-boss':
       return fields.Opentime === ''
     case 'theme-boss-time':
       return fields.StartTime === '23:59' && fields.EndTime === '23:59'
-    case 'hunting-unlocks':
-      return fields.OpenTime === permanentEnd
     case 'wish-pool':
       return fields.OpenTime === '36500:23'
     default:

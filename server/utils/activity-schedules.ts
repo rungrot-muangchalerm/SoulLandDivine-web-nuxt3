@@ -18,6 +18,7 @@ export interface ActivityScheduleConfig {
 
 export interface ActivityScheduleRow {
   monthlyTheme?: boolean
+  serverManaged?: boolean
   giftType?: number
   giftTypeLabel?: string
   subType?: number
@@ -501,7 +502,12 @@ export function parseActivitySchedule(config: ActivityScheduleConfig, xml: strin
       ...(Number.isSafeInteger(durationDays) && durationDays > 0 ? { durationDays } : {}),
       imageUrl: themeBossSpriteUrl(config.id, values) || banner?.imageUrl || `/activity-banners/${activityBannerId(config.id, values)}.webp`,
       monthlyTheme: values.MonthlyTheme === '1',
-      canOpenForever: values.MonthlyTheme !== '1' && values.MonthlyBoat !== '1',
+      serverManaged: config.id === 'recharge-tabs' && (
+        Number(values.CyclePeriodDays) > 0 || values.LaunchOnly === '1'
+        || values.PermanentGift === '1' || values.MonthlyTheme === '1' || values.MonthlyBoat === '1'
+      ),
+      canOpenForever: ['camp-timers', 'integral-boss', 'theme-boss-time', 'wish-pool'].includes(config.id)
+        || (config.id === 'recharge-tabs' && durationDays > 0),
       fields: {
         ...Object.fromEntries(config.fields
           .filter((field) => Object.hasOwn(values, field.key))
