@@ -106,12 +106,18 @@ export function getSuperSalesLinkedShreklandActivities<T extends { id: number; c
   return activities.filter(activity => activity.configId === 'recharge-tabs'
     && superSalesParentByShreklandId[activity.id] === parentId)
 }
+function isDragonBoat(configId: string, id: number) {
+  return configId === 'recharge-tabs' && [33, 138, 152, 162].includes(id)
+}
+
 export function isControlledRechargeActivity(configId: string, id: number) {
+  if (isDragonBoat(configId, id)) return true
   return isGachaLinkedRechargeActivity(configId, id) || isBossLinkedRechargeActivity(configId, id)
     || isSuperSalesLinkedShreklandActivity(configId, id)
 }
 
 export function getControlledRechargeActivityMessage(configId: string, id: number) {
+  if (isDragonBoat(configId, id)) return 'Dragon Boat follows the monthly server calendar.'
   return getBossLinkedRechargeActivityNotice(configId, id)
     ?? getSuperSalesLinkedShreklandActivityNotice(configId, id)
     ?? getGachaLinkedRechargeActivityMessage(configId, id)

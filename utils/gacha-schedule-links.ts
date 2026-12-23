@@ -17,7 +17,7 @@ const scheduleActivitiesByControllerId: Record<number, number[]> = {
   17: [78, 79],
   41: [131, 243],
   19: [132, 271, 133],
-  42: [32, 33, 137],
+  42: [32, 137],
   21: [144, 145],
   20: [146],
   23: [147, 148],

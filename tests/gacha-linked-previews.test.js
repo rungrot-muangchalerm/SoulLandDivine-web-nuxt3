@@ -146,7 +146,11 @@ test('ThemeBoss rows stay independently schedulable and deity activities follow 
     assert.equal(overrides.isProtectedRechargeActivity('recharge-tabs', rowId), false, 'ThemeBoss row ' + rowId + ' must not be permanent')
     assert.equal(overrides.isGachaLinkedRechargeActivity('recharge-tabs', rowId), false, 'ThemeBoss row ' + rowId + ' must not be Gacha-linked')
   }
-  for (const rowId of [32, 33]) {
+  for (const rowId of [33, 138, 152, 162]) {
+    assert.equal(overrides.isGachaLinkedRechargeActivity('recharge-tabs', rowId), false)
+    assert.equal(overrides.isControlledRechargeActivity('recharge-tabs', rowId), true)
+  }
+  for (const rowId of [32, 137]) {
     assert.equal(overrides.isGachaLinkedRechargeActivity('recharge-tabs', rowId), true)
     assert.match(overrides.getGachaLinkedRechargeActivityNotice('recharge-tabs', rowId), /ID 42/)
     assert.ok(links.getGachaScheduleActivities(42).includes(rowId))
