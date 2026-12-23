@@ -33,6 +33,7 @@ interface ScheduleConfig {
 }
 
 interface ScheduleRow {
+  monthlyTheme?: boolean
   giftType?: number
   giftTypeLabel?: string
   subType?: number
@@ -117,6 +118,7 @@ async function loadSchedules() {
     const result = await $fetch<{ configs: ScheduleConfig[]; activities: ScheduleRow[] }>('/api/activities')
     const managedActivities = sortActivitiesByImage(result.activities).filter(
       activity => isVisibleInActivityManagement(activity)
+        && !activity.monthlyTheme
         && !isControlledRechargeActivity(activity.configId, activity.id),
     )
     linkedActivities.value = result.activities
@@ -416,7 +418,7 @@ onMounted(loadSchedules)
 
     <div v-if="loading" class="alert alert-info">กำลังโหลดตารางเวลากิจกรรม...</div>
     <div v-else-if="isDetailView && !selectedActivity" class="alert alert-secondary" role="status">
-      ไม่พบกิจกรรม ID {{ props.activityId }} หรือเซิร์ฟเวอร์กำหนดเวลาให้กิจกรรมนี้ตามรอบตู้กาชา
+      ไม่พบกิจกรรม ID {{ props.activityId }} หรือเซิร์ฟเวอร์กำหนดเวลาให้กิจกรรมนี้ตามรอบกาชาหรือรอบเดือน
     </div>
 
     <div v-else-if="isDetailView && selectedActivity" class="row">

@@ -17,6 +17,7 @@ export interface ActivityScheduleConfig {
 }
 
 export interface ActivityScheduleRow {
+  monthlyTheme?: boolean
   giftType?: number
   giftTypeLabel?: string
   subType?: number
@@ -499,7 +500,8 @@ export function parseActivitySchedule(config: ActivityScheduleConfig, xml: strin
       configTitle: config.title,
       ...(Number.isSafeInteger(durationDays) && durationDays > 0 ? { durationDays } : {}),
       imageUrl: themeBossSpriteUrl(config.id, values) || banner?.imageUrl || `/activity-banners/${activityBannerId(config.id, values)}.webp`,
-      canOpenForever: true,
+      monthlyTheme: values.MonthlyTheme === '1',
+      canOpenForever: values.MonthlyTheme !== '1',
       fields: {
         ...Object.fromEntries(config.fields
           .filter((field) => Object.hasOwn(values, field.key))
