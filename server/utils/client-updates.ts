@@ -13,6 +13,7 @@ export interface ClientUpdateManifest {
   minimumVersion: string
   androidVersionCode?: number
   releaseNotes: string
+  noticeVersion?: string
   fileName: string
   sha256: string
   size: number
@@ -75,7 +76,8 @@ export async function publishClientUpdate(
   if (compareVersions(input.minimumVersion, input.version) > 0) {
     throw createError({ statusCode: 400, statusMessage: 'minimumVersion ต้องไม่สูงกว่า version' })
   }
-  if (typeof input.releaseNotes !== 'string' || input.releaseNotes.length > 2000) {
+  const notes = input.releaseNotes === undefined ? '' : input.releaseNotes
+  if (typeof notes !== 'string' || notes.length > 2000) {
     throw createError({ statusCode: 400, statusMessage: 'releaseNotes ต้องเป็นข้อความไม่เกิน 2,000 ตัวอักษร' })
   }
   if (input.platform === 'android'
@@ -119,12 +121,15 @@ export async function publishClientUpdate(
     }
   }
 
+  const retained = previousManifest?.releaseNotes &&
+    (!notes.trim() || notes.trim() === previousManifest.releaseNotes.trim()) ? previousManifest : null
   const manifest: ClientUpdateManifest = {
     platform,
     version: input.version,
     minimumVersion: input.minimumVersion,
     ...(platform === 'android' ? { androidVersionCode: input.androidVersionCode as number } : {}),
-    releaseNotes: input.releaseNotes,
+    releaseNotes: retained?.releaseNotes ?? notes.trim(),
+    noticeVersion: retained?.noticeVersion || retained?.version || input.version,
     fileName: artifactNames[platform],
     sha256,
     size: artifactInfo.size,

@@ -13,6 +13,7 @@ legacy
 tests/*
 !tests/client-diagnostics.test.js
 !tests/client-download.test.js
+!tests/client-notice.test.js
 !tests/verify-installer.test.js
 
 # Generated game configuration data; review selected tables before tracking seed data.

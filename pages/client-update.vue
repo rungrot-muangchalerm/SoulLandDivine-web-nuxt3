@@ -133,6 +133,7 @@ async function publishUpdate() {
               <div class="col-12">
                 <label class="form-label" for="update-notes">รายละเอียดการอัปเดต</label>
                 <textarea id="update-notes" v-model.trim="form.releaseNotes" class="form-control" rows="3" maxlength="2000" />
+                <div class="form-text">เว้นว่างเพื่อเก็บประกาศเดิมไว้ให้ผู้เล่นทุกเวอร์ชัน</div>
               </div>
               <div class="col-12 d-flex align-items-center gap-3">
                 <button class="btn btn-primary" type="submit" :disabled="loading || !selectedStatus?.fileReady">
