@@ -65,16 +65,15 @@ export function getBossLinkedRechargeActivityNotice(configId: string, id: number
   return 'เปิด–ปิดตามกิจกรรมบอสธีม ID ' + bossParentByFollowerActivityId[id] + ' เท่านั้น'
 }
 
-/** Super Sales parents ordered by increasing Shrekland cumulative-score ceiling.
- * Periods 4 and 5 tie at 100000 points; preserve their period order.
+/** Score ceilings follow ShreklandScoreReward by period.
  * The child ID is never a standalone activity controller.
  */
 export const SUPER_SALES_SHREKLAND_LINKS = [
-  { superSalesId: 207, shreklandId: 269, period: 1, maxScore: 15000 },
-  { superSalesId: 212, shreklandId: 270, period: 2, maxScore: 30000 },
-  { superSalesId: 216, shreklandId: 279, period: 3, maxScore: 50000 },
+  { superSalesId: 207, shreklandId: 269, period: 1, maxScore: 30000 },
+  { superSalesId: 212, shreklandId: 270, period: 2, maxScore: 50000 },
+  { superSalesId: 216, shreklandId: 279, period: 3, maxScore: 100000 },
   { superSalesId: 220, shreklandId: 122, period: 4, maxScore: 100000 },
-  { superSalesId: 222, shreklandId: 130, period: 5, maxScore: 100000 },
+  { superSalesId: 222, shreklandId: 130, period: 5, maxScore: 15000 },
 ] as const
 
 const superSalesParentByShreklandId: Record<number, number> = Object.fromEntries(

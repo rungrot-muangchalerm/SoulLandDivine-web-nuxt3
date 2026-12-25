@@ -42,6 +42,12 @@ test('show all slots, including 24 and former followers, and end at midnight Tha
   assert.deepEqual(pools[0].activities,[18,19])
   assert.ok(pools[0].active)
   assert.equal(getGachaPools(xml,new Date('2026-12-07T17:00:00Z'))[0].active,false)
+  const overlap = xml.replace('</idspace>', '<class id="41" GodMonthSlot="2"/><class id="40" GodMonthSlot="1" BeginTime="2026-12-01 00:00:00" EndTime="2026-12-07 23:59:59"/></idspace>')
+  const both = getGachaPools(overlap, new Date('2026-11-30T17:00:00Z'))
+  assert.deepEqual(both.map(p => p.id), [4,24,40,41])
+  assert.deepEqual(both.filter(p => p.active).map(p => p.id), [4,40])
+  assert.equal(both[2].godMonthSlot,1)
+  assert.equal(getGachaPools(overlap,new Date('2026-12-07T17:00:00Z'))[2].active,false)
 })
 
 const type16PoolByActivityId = new Map([
@@ -196,8 +202,12 @@ test('Super Sales never auto-links to Summer Day without a real dice product', (
   const salesRows = tabs.split('\n').filter(row => /<class /.test(row) && /GiftType="39"/.test(row))
   const saleProducts = gifts.split('\n').filter(row => /<class /.test(row) && /GiftType="39"/.test(row))
   const milestoneRows = milestones.split('\n').filter(row => /<class /.test(row) && /Reward="/.test(row))
-  assert.equal(salesRows.length, 22)
-  assert.equal(saleProducts.length, 207)
+  assert.equal(salesRows.length, 23)
+  assert.equal(saleProducts.length, 216)
+  assert.equal(salesRows.filter(row => row.includes('SubType="24"')).length, 1)
+  const limited = saleProducts.filter(row => row.includes('SubType="24"'))
+  assert.equal(limited.length, 9)
+  assert.ok(limited.some(row => row.includes('id="2216"') && row.includes('8515:2:1')))
   for (const row of [...saleProducts, ...milestoneRows]) {
     const reward = row.match(/Reward="([^"]+)"/)?.[1] || ''
     assert.ok(!reward.split('|').some(item => /^402[012]:2:/.test(item)), 'Super Sales incorrectly supplies dice: ' + row)

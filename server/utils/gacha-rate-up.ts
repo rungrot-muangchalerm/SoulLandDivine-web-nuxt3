@@ -8,6 +8,7 @@ export interface GachaPool {
   endTime: string
   active: boolean
   slot: number
+  godMonthSlot: number
   activities: number[]
   imageUrl?: string
 }
@@ -149,6 +150,7 @@ function getPoolSchedule(match: RegExpMatchArray, now: Date): GachaPool {
     type: values.Type || '',
     name: gachaPoolNames[Number(values.id)] || `ตู้กาชา ${values.id}`,
     slot: Number(values.RotationSlot || 0),
+    godMonthSlot: Number(values.GodMonthSlot || 0),
     activities: (values.RotationActivities || '').split(',').map(Number).filter(id => id > 0),
     beginTime,
     endTime,
@@ -161,7 +163,7 @@ export function getGachaPools(xml: string, now = new Date()) {
   return classTags(xml)
     .map((match) => getPoolSchedule(match, now))
     .filter((pool) => !permanentPoolIds.has(pool.id))
-    .sort((a,b) => (a.slot || Infinity) - (b.slot || Infinity) || a.id - b.id)
+    .sort((a,b) => (a.slot || Infinity) - (b.slot || Infinity) || (a.godMonthSlot || Infinity) - (b.godMonthSlot || Infinity) || a.id - b.id)
 }
 
 export function getGachaPool(xml: string, poolId: number, now = new Date()) {

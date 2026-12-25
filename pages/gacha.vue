@@ -8,6 +8,7 @@ interface GachaPool {
   endTime: string
   active: boolean
   slot: number
+  godMonthSlot: number
   activities: number[]
   imageUrl?: string
 }
@@ -68,7 +69,7 @@ onBeforeUnmount(() => {
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
       <div>
         <h1 class="h3 mb-1">ตารางตู้กาชาเรทอัพ</h1>
-        <p class="text-body-secondary mb-0">เซิร์ฟเวอร์กำหนดรอบอัตโนมัติตั้งแต่วันเปิดเซิร์ฟเวอร์ ตู้ละ 7 วัน ครบ 30 ตู้แล้วเริ่มรอบใหม่ทุก 210 วัน · เวลาไทย</p>
+        <p class="text-body-secondary mb-0">ตู้ปกติ 57 ตู้ หมุนทุก 7 วัน · ตู้เทพ 11 ตู้ เปิดซ้อนวันที่ 1–7 ของทุกเดือน เริ่มวันที่ 1 ครั้งแรกนับจากวันเปิดเซิร์ฟเวอร์ วนต่อเนื่องข้ามปีตามเวลาไทย</p>
       </div>
       <button class="btn btn-outline-secondary" type="button" :disabled="loading" @click="loadSchedule">
         รีเฟรช
@@ -99,7 +100,7 @@ onBeforeUnmount(() => {
             <div v-if="!pool.imageUrl || failedImages[`main-${pool.id}`]" class="gacha-cover-placeholder" aria-hidden="true"></div>
             <div class="gacha-cover-header">
               <span class="badge" :class="pool.active ? 'bg-success' : 'bg-dark'">
-                {{ pool.slot ? 'ลำดับ ' + pool.slot : 'ตู้นอกรอบ' }} · {{ pool.active ? 'เปิดอยู่' : 'ปิดอยู่' }}
+                {{ pool.godMonthSlot ? 'ตู้เทพ ลำดับ ' + pool.godMonthSlot : pool.slot ? 'ลำดับ ' + pool.slot : 'ตู้นอกรอบ' }} · {{ pool.active ? 'เปิดอยู่' : 'ปิดอยู่' }}
               </span>
             </div>
           <div class="card-body gacha-overlay-content">
