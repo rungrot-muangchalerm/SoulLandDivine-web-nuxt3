@@ -57,6 +57,26 @@ function compareVersions(first: string, second: string) {
   return 0
 }
 
+// Follow the same per-player catalog as LuaRelease.Check. Installer metadata stays unchanged.
+export async function latestPlayableVersion(directory: string, player: string) {
+  if (!isVersion(player)) return player
+  const base = join(directory, 'hot-update', 'lua', player)
+  try {
+    const xml = await readFile(join(base, 'Res.xml'), 'utf8')
+    const fields = Object.fromEntries(Array.from(xml.matchAll(/\s(\w+)="([^"]*)"/g), m => [m[1], m[2]]))
+    const version = fields.Version
+    if (!/^<Lua\s[^<>]*\/>$/.test(xml.trim()) || fields.Player !== player || !isVersion(version)
+      || version.split('.').slice(0, 2).join('.') !== player.split('.').slice(0, 2).join('.')
+      || compareVersions(version, player) <= 0 || !fields.Signature || !/^[a-f0-9]{64}$/.test(fields.Sha256)) return player
+    const file = await stat(join(base, 'Assets_' + version, 'lua.zip'))
+    if (!file.isFile() || file.size !== Number(fields.Size) || file.size <= 0 || file.size > 16777216) return player
+    return version
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') console.warn('Unable to read Lua catalog for', player)
+    return player
+  }
+}
+
 export async function publishClientUpdate(
   event: H3Event,
   input: {

@@ -1,6 +1,6 @@
 import { getQuery } from 'h3'
 import { stat } from 'node:fs/promises'
-import { getClientUpdateArtifactPath, isClientUpdatePlatform, readClientUpdateManifest } from '../../utils/client-updates'
+import { getClientUpdateArtifactPath, getClientUpdateDirectory, isClientUpdatePlatform, latestPlayableVersion, readClientUpdateManifest } from '../../utils/client-updates'
 
 export default defineEventHandler(async (event) => {
   const platform = getQuery(event).platform
@@ -19,6 +19,7 @@ export default defineEventHandler(async (event) => {
   setHeader(event, 'cache-control', 'no-store')
   return {
     ...manifest,
+    latestVersion: await latestPlayableVersion(getClientUpdateDirectory(event), manifest.version),
     downloadPath: `/api/client-update/download/${platform}`,
   }
 })

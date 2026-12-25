@@ -29,6 +29,7 @@ useHead({
 interface UpdateManifest {
   platform: 'windows' | 'android'
   version: string
+  latestVersion: string
   releaseNotes: string
   downloadPath: string
   size: number
@@ -61,12 +62,25 @@ async function loadRelease(platform: UpdateManifest['platform']): Promise<Platfo
   }
 }
 
-const { data: releases, pending } = await useAsyncData('public-client-downloads', async () => {
+if (import.meta.server) useResponseHeader('Cache-Control').value = 'no-store'
+const { data: releases, pending, refresh } = await useAsyncData('public-client-downloads', async () => {
   const [windows, android] = await Promise.all([
     loadRelease('windows'),
     loadRelease('android'),
   ])
   return { windows, android }
+})
+function refreshOnFocus() {
+  if (document.visibilityState === 'visible') void refresh()
+}
+let releaseTimer: ReturnType<typeof setInterval>
+onMounted(() => {
+  document.addEventListener('visibilitychange', refreshOnFocus)
+  releaseTimer = setInterval(refreshOnFocus, 60000)
+})
+onUnmounted(() => {
+  document.removeEventListener('visibilitychange', refreshOnFocus)
+  clearInterval(releaseTimer)
 })
 </script>
 
@@ -107,7 +121,7 @@ const { data: releases, pending } = await useAsyncData('public-client-downloads'
               <p>ดาวน์โหลดตัวติดตั้งเวอร์ชันล่าสุด</p>
             </div>
 
-            <div v-if="pending" class="release-message" role="status">
+            <div v-if="pending && !releases" class="release-message" role="status">
               <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
               กำลังตรวจสอบเวอร์ชันล่าสุด...
             </div>
@@ -126,7 +140,8 @@ const { data: releases, pending } = await useAsyncData('public-client-downloads'
                   {{ releases.windows.error }}
                 </div>
                 <div v-else-if="releases?.windows.manifest" class="release-meta">
-                  <span>เวอร์ชัน {{ releases.windows.manifest.version }}</span>
+                  <span>เวอร์ชันล่าสุด {{ releases.windows.manifest.latestVersion }}</span>
+                  <p v-if="releases.windows.manifest.latestVersion !== releases.windows.manifest.version">ตัวติดตั้ง {{ releases.windows.manifest.version }} · อัปเดตเมื่อเปิดเกม</p>
                   <p v-if="releases.windows.manifest.releaseNotes">{{ releases.windows.manifest.releaseNotes }}</p>
                 </div>
                 <p v-else class="release-unavailable">ยังไม่มีไฟล์ดาวน์โหลดในขณะนี้</p>
@@ -156,7 +171,8 @@ const { data: releases, pending } = await useAsyncData('public-client-downloads'
                   {{ releases.android.error }}
                 </div>
                 <div v-else-if="releases?.android.manifest" class="release-meta">
-                  <span>เวอร์ชัน {{ releases.android.manifest.version }}</span>
+                  <span>เวอร์ชันล่าสุด {{ releases.android.manifest.latestVersion }}</span>
+                  <p v-if="releases.android.manifest.latestVersion !== releases.android.manifest.version">ตัวติดตั้ง {{ releases.android.manifest.version }} · อัปเดตเมื่อเปิดเกม</p>
                   <p v-if="releases.android.manifest.releaseNotes">{{ releases.android.manifest.releaseNotes }}</p>
                 </div>
                 <p v-else class="release-unavailable">ยังไม่มีไฟล์ดาวน์โหลดในขณะนี้</p>
