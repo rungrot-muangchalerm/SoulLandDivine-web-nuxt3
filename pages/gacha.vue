@@ -9,36 +9,18 @@ interface GachaPool {
   active: boolean
   slot: number
   godMonthSlot: number
-  activities: number[]
   imageUrl?: string
 }
 
 const pools = ref<GachaPool[]>([])
-interface LinkedActivity { id: number; name: string; imageUrl?: string; configId: string; bannerGroupKey?: string; giftType?: number }
-const activities = ref<LinkedActivity[]>([])
-const previewError = ref('')
 const failedImages = reactive<Record<string, boolean>>({})
-function activitiesFor(pool: GachaPool) {
-  return pool.activities.map(id => activities.value.find((activity: LinkedActivity) => activity.configId === 'recharge-tabs' && activity.id === id)
-  ).filter((activity): activity is LinkedActivity => activity !== undefined)
-}
-function activityRoute(activity: LinkedActivity) {
-  return activity.bannerGroupKey ? `/activities/banner-${activity.bannerGroupKey}`
-    : activity.giftType ? `/activities/gift-${activity.giftType}` : '/activities'
-}
 const loading = ref(false)
 const errorMessage = ref('')
 async function loadSchedule() {
   loading.value = true
   errorMessage.value = ''
   try {
-    const [schedule, linked] = await Promise.all([
-      $fetch<GachaPool[]>('/api/gacha/rate-up'),
-      $fetch<{ activities: LinkedActivity[] }>('/api/activities').catch(() => null),
-    ])
-    pools.value = schedule
-    if (linked) activities.value = linked.activities
-    previewError.value = linked ? '' : 'โหลดภาพกิจกรรมไม่สำเร็จ กดรีเฟรชเพื่อลองใหม่'
+    pools.value = await $fetch<GachaPool[]>('/api/gacha/rate-up')
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : 'โหลดข้อมูลตู้กาชาไม่สำเร็จ'
   } finally {
@@ -79,7 +61,6 @@ onBeforeUnmount(() => {
     <div v-if="errorMessage" class="alert alert-danger" role="alert">
       {{ errorMessage }}
     </div>
-    <p v-if="previewError" class="small text-warning" role="status">{{ previewError }}</p>
 
     <p v-if="loading" class="mb-0" role="status">กำลังโหลดข้อมูล...</p>
     <div v-else-if="pools.length" class="row g-3">
@@ -110,22 +91,6 @@ onBeforeUnmount(() => {
                 <div class="small text-body-secondary">ID {{ pool.id }} · Type {{ pool.type }}</div>
               </div>
 
-            </div>
-
-            <div class="gacha-linked-section mb-2">
-              <div class="gacha-linked-previews">
-                <div class="linked-group" aria-label="กิจกรรมพ่วง">
-
-                  <div class="d-flex flex-wrap gap-2">
-                    <div v-if="!activitiesFor(pool).length" class="linked-thumb linked-activity linked-empty" role="img" aria-label="ยังไม่มีกิจกรรมพ่วง" title="ยังไม่มีกิจกรรมพ่วง"><span aria-hidden="true">＋</span></div>
-                    <NuxtLink v-for="activity in activitiesFor(pool)" :key="activity.id" class="linked-thumb linked-activity" :to="activityRoute(activity)" :title="`${activity.name} · ID ${activity.id}`">
-                      <img v-if="activity.imageUrl && !failedImages[`activity-${activity.id}`]" :src="activity.imageUrl" :alt="activity.name" loading="lazy" @error="failedImages[`activity-${activity.id}`] = true">
-                      <span v-else class="thumb-placeholder" aria-hidden="true">◇</span>
-
-                    </NuxtLink>
-                  </div>
-                </div>
-              </div>
             </div>
 
             <div class="border-top pt-2 mb-2">
@@ -173,16 +138,6 @@ onBeforeUnmount(() => {
 .gacha-overlay-content .btn { background-color: rgb(10 16 25 / 75%); text-shadow: none; }
 .gacha-overlay-content .btn:hover { background-color: rgb(62 53 25 / 95%); }
 @media (max-width: 575.98px) { .gacha-cover { min-height: 520px; } .gacha-overlay-content { padding: 5rem 0.85rem 0.85rem; } }
-.gacha-linked-previews { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.75rem; }
-.linked-thumb { position: relative; display: block; flex: 0 0 auto; overflow: hidden; border: 1px solid var(--bs-border-color); border-radius: 0.5rem; background: rgb(10 16 25 / 80%); color: #fff; text-decoration: none; }
-.linked-thumb:hover { border-color: var(--bs-primary); }
-.linked-thumb:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: 3px; }
-.linked-activity { width: 144px; height: 64px; }
-.linked-thumb img { width: 100%; height: 100%; object-fit: cover; }
-.linked-activity img { object-fit: contain; }
-.linked-empty { display: grid; place-items: center; border-style: dashed; color: var(--bs-secondary-color); font-size: 1.35rem; }
-.thumb-caption { position: absolute; right: 0; bottom: 0; padding: 0.05rem 0.3rem; border-radius: 0.3rem 0 0 0; background: rgb(0 0 0 / 80%); color: #fff; font-size: 0.65rem; }
-.thumb-placeholder { display: grid; place-items: center; height: 100%; padding: 0.35rem; font-size: 0.7rem; text-align: center; }
 
 .gacha-pool-image {
   aspect-ratio: 16 / 9;

@@ -11,9 +11,6 @@ interface GameServer {
   name: string
 }
 
-const route = useRoute()
-const isActivityListPage = computed(() => route.path === '/activities')
-const { activityKind, selectedConfigId, configs, loading } = useActivityListFilters()
 const servers = ref<GameServer[]>([])
 const selectedServer = useCookie('selectedServer', { default: () => '' })
 const passwordDialogVisible = ref(false)
@@ -102,7 +99,7 @@ onMounted(async () => {
 
 <template>
   <header class="navbar navbar-dark bg-dark admin-topbar">
-    <div class="admin-topbar-content" :class="{ 'admin-topbar-content--activities': isActivityListPage, 'admin-topbar-content--with-server': channel === '*' }">
+    <div class="admin-topbar-content" :class="{ 'admin-topbar-content--with-server': channel === '*' }">
       <div class="admin-topbar-primary">
         <div class="admin-brand">
           <span class="admin-brand-mark" aria-hidden="true">DS</span>
@@ -110,23 +107,6 @@ onMounted(async () => {
             <span class="admin-brand-title">ระบบจัดการ GM Douluo Continent</span>
             <span v-if="channel !== '*'" class="admin-brand-context">{{ channelName }}</span>
           </span>
-        </div>
-      </div>
-      <div v-if="isActivityListPage" class="admin-topbar-filters" role="group" aria-label="ตัวกรองกิจกรรม">
-        <div class="admin-topbar-filter">
-          <label class="visually-hidden" for="activity-kind">หมวดเวลาเปิด</label>
-          <select id="activity-kind" v-model="activityKind" class="form-select form-select-sm" aria-label="หมวดเวลาเปิด" :disabled="loading">
-            <option value="all">กิจกรรมทั้งหมด</option>
-            <option value="permanent">กิจกรรมถาวร</option>
-            <option value="scheduled">กิจกรรมตามกำหนดเวลา</option>
-          </select>
-        </div>
-        <div class="admin-topbar-filter">
-          <label class="visually-hidden" for="activity-config">ประเภทข้อมูลกิจกรรม</label>
-          <select id="activity-config" v-model="selectedConfigId" class="form-select form-select-sm" aria-label="ประเภทข้อมูลกิจกรรม" :disabled="loading">
-            <option value="all">ประเภททั้งหมด</option>
-            <option v-for="config in configs" :key="config.id" :value="config.id">{{ config.title }}</option>
-          </select>
         </div>
       </div>
       <div class="admin-topbar-actions">

@@ -257,9 +257,12 @@ const gameRoutes: Record<string, GameRoute> = {
   },
   'itemdelete/deductPlan': {
     protocol: 15006,
-    payload: (b) => ({
-      ServerId: b.ServerId, UserId: b.UserId, ActivityType: b.ActivityType, Num: b.Num, Price: b.Price,
-    }),
+    payload: (b) => {
+      if (b.ActivityType !== '9' && b.ActivityType !== 9) {
+        throw createError({ statusCode: 400, statusMessage: 'Unsupported deduction type' })
+      }
+      return { ServerId: b.ServerId, UserId: b.UserId, ActivityType: '9', Num: b.Num, Price: b.Price }
+    },
   },
   'log/searchItemConsume': {
     protocol: 13002,

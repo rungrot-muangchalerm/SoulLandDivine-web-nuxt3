@@ -3,26 +3,17 @@ import assert from 'node:assert/strict'
 import { readFileSync, existsSync } from 'node:fs'
 import ts from 'typescript'
 
-const source = readFileSync(new URL('../utils/gacha-schedule-links.ts', import.meta.url), 'utf8')
-const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText
-const links = await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`)
-const overridesSource = readFileSync(new URL('../utils/activity-schedule-overrides.ts', import.meta.url), 'utf8')
-const overridesJs = ts.transpileModule(source + '\n' + overridesSource.replace(/^import .*gacha-schedule-links.*$/m,''), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText
-const overrides = await import(`data:text/javascript;base64,${Buffer.from(overridesJs).toString('base64')}`)
-const serverFile = new URL('../../SoulLandDivine-server/docs/Game_Server/Common/ServerModels/Draw/GachaRotation.cs', import.meta.url)
-
-test('admin protection covers all server rotation links exactly once', {skip: !existsSync(serverFile)}, () => {
-  const server = readFileSync(serverFile,'utf8')
-  const groups = [...server.matchAll(/\{ (\d+), new\[\] \{ ([\d, ]+) \} \}/g)]
-  const ids = []
-  for (const [,pool,items] of groups) {
-    const activities = items.split(',').map(Number)
-    assert.deepEqual(links.getGachaScheduleActivities(Number(pool)), activities)
-    ids.push(...activities)
+test('retired activity pages, history and schedule controls are not exposed', () => {
+  for (const path of ['pages/activities/index.vue', 'pages/activities/[id].vue', 'pages/activity.vue',
+    'pages/activities/history/index.vue', 'pages/activities/history/[instanceId].vue',
+    'server/api/activities/index.get.ts', 'server/api/activities/history/garden.get.ts',
+    'server/api/activities/history/garden/[instanceId].get.ts', 'server/api/activities/open.post.ts',
+    'server/api/activities/schedule.post.ts', 'server/api/activities/schedule/batch.post.ts']) {
+    assert.equal(existsSync(new URL('../'+path, import.meta.url)), false, path)
   }
-  assert.ok(ids.length >= 51)
-  assert.equal(new Set(ids).size, ids.length)
-  assert.deepEqual([...overrides.GACHA_LINKED_RECHARGE_ACTIVITY_IDS].sort(), ids.sort())
+  for (const page of ['pages/gacha.vue', 'components/AdminHeader.vue', 'components/AdminSidebarMenu.vue']) {
+    assert.doesNotMatch(readFileSync(new URL('../'+page, import.meta.url),'utf8'), /\/activit(y|ies)\b|useActivityListFilters/)
+  }
 })
 
 test('the page is read-only for dates and retains rate management', () => {
@@ -55,7 +46,6 @@ const type16PoolByActivityId = new Map([
   [110, 12], [117, 13], [127, 15], [79, 17], [133, 19], [145, 21], [147, 23],
   [150, 25], [157, 26], [163, 29], [902, 99], [1124, 103],
 ])
-const type16ControllerByActivityId = type16PoolByActivityId
 
 function parseXmlRows(xml) {
   return [...xml.matchAll(/<class\b([^>]*)\/>/g)].map((match) =>
@@ -76,19 +66,9 @@ test('every Type 16 Hero Seven Day activity points at its real DrawTime pool', (
     assert.ok(activity, `activity ${activityId} exists`)
     assert.equal(Number(activity.DrawPoolId), poolId, `activity ${activityId} uses DrawPoolId ${poolId}`)
     assert.ok(drawTimeIds.has(poolId), `DrawTime pool ${poolId} exists`)
-    const controllerId = type16ControllerByActivityId.get(activityId)
-    assert.equal(links.linkedGachaPools.get(activityId), controllerId, `activity ${activityId} follows controller ${controllerId}`)
-    assert.ok(links.getGachaScheduleActivities(controllerId).includes(activityId), `controller ${controllerId} previews activity ${activityId}`)
   }
 })
 
-test('every Type 16 activity is protected and shows its controlling Gacha', () => {
-  for (const [activityId, controllerId] of type16ControllerByActivityId) {
-    assert.equal(overrides.isGachaLinkedRechargeActivity('recharge-tabs', activityId), true, `activity ${activityId} cannot be manually detached`)
-    assert.match(overrides.getGachaLinkedRechargeActivityMessage('recharge-tabs', activityId) ?? '', new RegExp(`ID ${controllerId}`), `activity ${activityId} explains its controller`)
-    assert.match(overrides.getGachaLinkedRechargeActivityNotice('recharge-tabs', activityId) ?? '', new RegExp(`ID ${controllerId}`), `activity ${activityId} displays its controller notice`)
-  }
-})
 test('Hero Seven Day client state is isolated by activity period', () => {
   const managerFile = new URL('../../SoulLandDivine-client/Assets/Lua/Manager/Recharge/RechargeManager.lua', import.meta.url)
   const netFile = new URL('../../SoulLandDivine-client/Assets/Lua/Net/Net_Recharge.lua', import.meta.url)
@@ -109,79 +89,6 @@ test('Hero Seven Day client state is isolated by activity period', () => {
   assert.match(widget, /GetHeroDaysInfo\(self\.rechargeGiftData\.subType\)/)
   assert.match(widget, /SetHeroDaysInfo\(self\.rechargeGiftData\.subType, nil\)/)
   assert.doesNotMatch(widget, /local mTimeRun|local gameObject, transform/)
-})
-test('Activities page hides every Gacha-linked activity regardless of GiftType', () => {
-  const linkedIds = overrides.GACHA_LINKED_RECHARGE_ACTIVITY_IDS
-  for (const activityId of linkedIds) {
-    assert.equal(overrides.isGachaLinkedRechargeActivity('recharge-tabs', activityId), true, 'linked activity ' + activityId + ' is hidden')
-  }
-  for (const dailyRechargeId of [241, 34, 46, 56, 109, 242]) {
-    assert.ok(linkedIds.includes(dailyRechargeId), 'daily recharge activity ' + dailyRechargeId + ' is linked')
-    assert.equal(overrides.isGachaLinkedRechargeActivity('recharge-tabs', dailyRechargeId), true)
-  }
-  assert.equal(overrides.isGachaLinkedRechargeActivity('recharge-tabs', 99999), false)
-  assert.equal(overrides.isGachaLinkedRechargeActivity('activity-info', 24), false)
-
-  const componentFile = new URL('../components/ActivitySchedules.vue', import.meta.url)
-  assert.ok(existsSync(componentFile))
-  const component = readFileSync(componentFile, 'utf8')
-  assert.ok(component.includes('const managedActivities = sortActivitiesByImage(result.activities).filter('))
-  assert.ok(component.includes('isVisibleInActivityManagement(activity)'))
-  assert.ok(component.includes('!isControlledRechargeActivity(activity.configId, activity.id)'))
-  assert.ok(component.includes('activities.value = managedActivities'))
-  assert.ok(component.includes('drafts.value = Object.fromEntries(managedActivities.map('))
-  assert.ok(!component.includes('isHiddenGachaLinkedType16Activity'))
-})
-
-
-test('Luosha Land activity 1123 is exclusively controlled by poison gacha 103', () => {
-  assert.deepEqual(links.getGachaScheduleActivities(103), [1123, 1124, 272, 141])
-  assert.equal(overrides.isGachaLinkedRechargeActivity('recharge-tabs', 1123), true)
-  assert.match(overrides.getGachaLinkedRechargeActivityMessage('recharge-tabs', 1123), /ID 103/)
-  assert.match(overrides.getGachaLinkedRechargeActivityNotice('recharge-tabs', 1123), /ID 103/)
-})
-
-
-test('permanent gift tabs cannot be scheduled manually', () => {
-  for (const id of [15, 16, 20]) {
-    assert.equal(overrides.isControlledRechargeActivity('recharge-tabs', id), true)
-    assert.equal(overrides.isControlledRechargeActivity('recharge-time', id), false)
-    assert.match(overrides.getControlledRechargeActivityMessage('recharge-tabs', id), /กิจกรรมถาวร/)
-  }
-})
-
-test('ThemeBoss rows stay independently schedulable and deity activities follow Gacha 42', () => {
-  assert.deepEqual(overrides.PROTECTED_RECHARGE_ACTIVITY_IDS, [1, 6, 7, 8])
-  const tabs = new URL('../../SoulLandDivine-server/Data/XML/Recharge/RechargeGiftTab.xml', import.meta.url)
-  const rows = parseXmlRows(readFileSync(tabs, 'utf8'))
-  const themeBossIds = rows.filter(row => row.GiftType === '11').map(row => Number(row.id))
-  assert.ok(themeBossIds.length > 0)
-  for (const rowId of themeBossIds) {
-    assert.equal(overrides.isProtectedRechargeActivity('recharge-tabs', rowId), false, 'ThemeBoss row ' + rowId + ' must not be permanent')
-    assert.equal(overrides.isGachaLinkedRechargeActivity('recharge-tabs', rowId), false, 'ThemeBoss row ' + rowId + ' must not be Gacha-linked')
-  }
-  for (const rowId of [33, 138, 152, 162]) {
-    assert.equal(overrides.isGachaLinkedRechargeActivity('recharge-tabs', rowId), false)
-    assert.equal(overrides.isControlledRechargeActivity('recharge-tabs', rowId), true)
-  }
-  for (const rowId of [32, 137]) {
-    assert.equal(overrides.isGachaLinkedRechargeActivity('recharge-tabs', rowId), true)
-    assert.match(overrides.getGachaLinkedRechargeActivityNotice('recharge-tabs', rowId), /ID 42/)
-    assert.ok(links.getGachaScheduleActivities(42).includes(rowId))
-  }
-})
-
-test('Summer Day is independent and does not show unverified supporting activities', () => {
-  const overrideText = readFileSync(new URL('../utils/activity-schedule-overrides.ts', import.meta.url), 'utf8')
-  const page = readFileSync(new URL('../components/ActivitySchedules.vue', import.meta.url), 'utf8')
-  const server = readFileSync(new URL('../server/utils/activity-schedules.ts', import.meta.url), 'utf8')
-  const route = readFileSync(new URL('../server/api/activities/index.get.ts', import.meta.url), 'utf8')
-  assert.equal(overrides.isControlledRechargeActivity('recharge-time', 1), false)
-  assert.equal(overrides.isControlledRechargeActivity('recharge-time', 3), false)
-  assert.doesNotMatch(page, /ActivityDiceSales|getIslandHighDiceSupportingActivities|isIslandHighDiceSupporter/)
-  assert.doesNotMatch(overrideText, /ISLAND_HIGH_DICE_SUPPORTERS|getIslandHighDiceSupportingActivities/)
-  assert.doesNotMatch(server, /isIslandHighDiceSupporter/)
-  assert.doesNotMatch(route, /config.id === 'recharge-time'/)
 })
 test('all 21 dice products are real sale entries in the original configuration', () => {
   const packs = readFileSync(new URL('../../SoulLandDivine-server/Data/XML/Recharge/RechargeGiftItem.xml', import.meta.url), 'utf8')
@@ -212,18 +119,4 @@ test('Super Sales never auto-links to Summer Day without a real dice product', (
     const reward = row.match(/Reward="([^"]+)"/)?.[1] || ''
     assert.ok(!reward.split('|').some(item => /^402[012]:2:/.test(item)), 'Super Sales incorrectly supplies dice: ' + row)
   }
-  const overrideText = readFileSync(new URL('../utils/activity-schedule-overrides.ts', import.meta.url), 'utf8')
-})
-
-test('date overrides cannot generate perpetual activity windows', () => {
-  const now = new Date(2027, 0, 1)
-  for (const config of ['recharge-time', 'direct-purchase-time', 'activity-info', 'special-activity',
-    'special-activity-table', 'overseas-activity', 'hunting-unlocks']) {
-    for (const active of [false, true]) {
-      assert.throws(() => overrides.getActivityOverrideFields(config, active, now), /Unsupported/)
-    }
-  }
-  assert.throws(() => overrides.getActivityOverrideFields('recharge-tabs', true, now), /duration/)
-  const closed = overrides.getActivityOverrideFields('recharge-tabs', false, now)
-  assert.equal(overrides.isActivityForceClosed('recharge-tabs', closed), true)
 })

@@ -16,7 +16,6 @@ const menu: MenuEntry[] = [
   { title: 'บัญชีอีเมลรายเดือน', path: '/email-accounts', limit: 'admin' },
   { title: 'ข้อมูลผู้เล่น', path: '/role', limit: 0 },
   { title: 'ตารางตู้กาชาเรทอัพ', path: '/gacha', limit: 'admin' },
-  { title: 'จัดการกิจกรรม', path: '/activities', limit: 'admin' },
   { title: 'บัตรโค้ดตัวละคร', limit: 'admin', children: [
     { title: 'เจนโค้ด', path: '/code-cards' },
     { title: 'สร้างแม่แบบ', path: '/code-cards/templates' },
@@ -26,7 +25,6 @@ const menu: MenuEntry[] = [
   { title: 'หักทรัพยากร', limit: 4, children: [
     { title: 'หักไอเทม', path: '/item' },
     { title: 'หักความคืบหน้าการเติมเงินสะสม', path: '/recharge' },
-    { title: 'หักความคืบหน้าการเติมเงินกิจกรรม', path: '/activity' },
   ] },
   { title: 'ประกาศข้อความ', path: '/boradcast', limit: 2 },
   { title: 'ประกาศ', path: '/notice', limit: 'admin' },

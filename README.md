@@ -109,11 +109,8 @@ server-side and sent in the `token` HTTP header. Never put it in a Vue
 component or commit it to source control. The old Express service is not used
 as a proxy.
 
-The `/activities` admin page manages verified schedule fields from the
-allowlisted activity XML configs documented in `docs/API_DOCUMENTATION.md`.
-After changing `Game_Server/AdminAPI`, rebuild and restart AdminAPI before the
-new activity endpoints are available; the game server may also need to reload
-its XML configuration.
+
+The game server controls event schedules.
 
 The admin-only **อัปเดต Client** page publishes Windows and Android manifests.
 Store the installer/APK in the persistent `CLIENT_UPDATE_DIR` and see
