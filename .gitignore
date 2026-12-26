@@ -11,6 +11,7 @@ legacy
 /icons_renamed
 /key/
 tests/*
+!tests/email-heroes.test.js
 !tests/client-diagnostics.test.js
 !tests/client-download.test.js
 !tests/client-notice.test.js

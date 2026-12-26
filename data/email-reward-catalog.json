@@ -203,361 +203,1351 @@
     {
         "id":  "21",
         "rewardType":  "7",
-        "name":  "ถังซาน"
+        "name":  "ถังซาน",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_tangsan_01.png"
     },
     {
         "id":  "22",
         "rewardType":  "7",
-        "name":  "เสียวอู่"
+        "name":  "เสียวอู่",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_xiaowu_01.png"
     },
     {
         "id":  "23",
         "rewardType":  "7",
-        "name":  "ไต้มู่ไป๋"
+        "name":  "ไต้มู่ไป๋",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_daimubai_01.png"
     },
     {
         "id":  "24",
         "rewardType":  "7",
-        "name":  "หม่าหงจวิ้น"
+        "name":  "หม่าหงจวิ้น",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_mahongjun_01.png"
     },
     {
         "id":  "25",
         "rewardType":  "7",
-        "name":  "จูจูชิง"
+        "name":  "จูจูชิง",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_zhuzhuqing_01.png"
     },
     {
         "id":  "26",
         "rewardType":  "7",
-        "name":  "นิ่งหรงหรง"
+        "name":  "นิ่งหรงหรง",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_ningrongrong_01.png"
     },
     {
         "id":  "27",
         "rewardType":  "7",
-        "name":  "ออสก้า"
+        "name":  "ออสก้า",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_aosika_01.png"
     },
     {
         "id":  "28",
         "rewardType":  "7",
-        "name":  "เชียนเริ่นเสวี่ย"
+        "name":  "เชียนเริ่นเสวี่ย",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_qianrenxue_01.png"
     },
     {
         "id":  "29",
         "rewardType":  "7",
-        "name":  "โพไซซี"
+        "name":  "โพไซซี",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_bosaixi_01.png"
     },
     {
         "id":  "30",
         "rewardType":  "7",
-        "name":  "ถังฮ่าว"
+        "name":  "ถังฮ่าว",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_tanghao_01.png"
     },
     {
         "id":  "31",
         "rewardType":  "7",
-        "name":  "ตู๋กูโป๋"
+        "name":  "ตู๋กูโป๋",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_dugubo_01.png"
     },
     {
         "id":  "32",
         "rewardType":  "7",
-        "name":  "ถังเฉิน"
+        "name":  "ถังเฉิน",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_tangchen_01.png"
     },
     {
         "id":  "33",
         "rewardType":  "7",
-        "name":  "หลงกง"
+        "name":  "หลงกง",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_longgong_01.png"
     },
     {
         "id":  "34",
         "rewardType":  "7",
-        "name":  "เฉินซิน"
+        "name":  "เฉินซิน",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_chenxin_01.png"
     },
     {
         "id":  "35",
         "rewardType":  "7",
-        "name":  "กู่หรง"
+        "name":  "กู่หรง",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_gurong_01.png"
     },
     {
         "id":  "36",
         "rewardType":  "7",
-        "name":  "กุ่ยเม่ย"
+        "name":  "กุ่ยเม่ย",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_guimei_01.png"
     },
     {
         "id":  "37",
         "rewardType":  "7",
-        "name":  "เยว่กวน"
+        "name":  "เยว่กวน",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_yueguan_01.png"
     },
     {
         "id":  "38",
         "rewardType":  "7",
-        "name":  "ไป๋เฮ่อ"
+        "name":  "ไป๋เฮ่อ",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_baihe_01.png"
     },
     {
         "id":  "39",
         "rewardType":  "7",
-        "name":  "หยางอู๋ตี๋"
+        "name":  "หยางอู๋ตี๋",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_yangwudi_01.png"
     },
     {
         "id":  "40",
         "rewardType":  "7",
-        "name":  "หนิวเกา"
+        "name":  "หนิวเกา",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_niugao_01.png"
     },
     {
         "id":  "41",
         "rewardType":  "7",
-        "name":  "ไททัน"
+        "name":  "ไททัน",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_taitan_01.png"
     },
     {
         "id":  "42",
         "rewardType":  "7",
-        "name":  "นิ่งเฟิงจื้อ"
+        "name":  "นิ่งเฟิงจื้อ",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_ningfengzhi_01.png"
     },
     {
         "id":  "43",
         "rewardType":  "7",
-        "name":  "ถังเซี่ยว"
+        "name":  "ถังเซี่ยว",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_tangxiao_01.png"
     },
     {
         "id":  "44",
         "rewardType":  "7",
-        "name":  "หลิ่วเอ้อหลง"
+        "name":  "หลิ่วเอ้อหลง",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_liuerlong_01.png"
     },
     {
         "id":  "45",
         "rewardType":  "7",
-        "name":  "ฟู่หลันเต๋อ"
+        "name":  "ฟู่หลันเต๋อ",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_fulande_01.png"
     },
     {
         "id":  "46",
         "rewardType":  "7",
-        "name":  "เซ่าซิน"
+        "name":  "เซ่าซิน",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_shaoxin_01.png"
     },
     {
         "id":  "47",
         "rewardType":  "7",
-        "name":  "แม่มดสมุทร"
+        "name":  "แม่มดสมุทร",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_haimonv_01.png"
+    },
+    {
+        "id":  "48",
+        "rewardType":  "7",
+        "name":  "อวี้เทียนซิน",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_yutianxin_01.png"
     },
     {
         "id":  "49",
         "rewardType":  "7",
-        "name":  "อวี้เสี่ยวกัง"
+        "name":  "อวี้เสี่ยวกัง",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_yuxiaogang_01.png"
     },
     {
         "id":  "50",
         "rewardType":  "7",
-        "name":  "ผู้เฒ่าอสรพิษ"
+        "name":  "ผู้เฒ่าอสรพิษ",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_shepo_01.png"
     },
     {
         "id":  "51",
         "rewardType":  "7",
-        "name":  "ฮัวอู่"
+        "name":  "ฮัวอู่",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_huowu_01.png"
     },
     {
         "id":  "52",
         "rewardType":  "7",
-        "name":  "เสียเยว่"
+        "name":  "เสียเยว่",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_xieyue_01.png"
     },
     {
         "id":  "53",
         "rewardType":  "7",
-        "name":  "เย่หลิงหลิง"
+        "name":  "เย่หลิงหลิง",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_yelingling_01.png"
     },
     {
         "id":  "54",
         "rewardType":  "7",
-        "name":  "ปู๋เล่อ"
+        "name":  "ปู๋เล่อ",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_bule_01.png"
     },
     {
         "id":  "55",
         "rewardType":  "7",
-        "name":  "เอ๋อข่าว"
+        "name":  "เอ๋อข่าว",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_ekao_01.png"
     },
     {
         "id":  "56",
         "rewardType":  "7",
-        "name":  "เทียนหยา"
+        "name":  "เทียนหยา",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_tianya_01.png"
     },
     {
         "id":  "57",
         "rewardType":  "7",
-        "name":  "ไทนอล"
+        "name":  "ไทนอล",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_tainuo_01.png"
     },
     {
         "id":  "58",
         "rewardType":  "7",
-        "name":  "หูเลี่ยน่า"
+        "name":  "หูเลี่ยน่า",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_huliena_01.png"
     },
     {
         "id":  "59",
         "rewardType":  "7",
-        "name":  "ฉินหมิง"
+        "name":  "ฉินหมิง",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_qinming_01.png"
     },
     {
         "id":  "60",
         "rewardType":  "7",
-        "name":  "จ้าวอู๋จี๋"
+        "name":  "จ้าวอู๋จี๋",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_zhaowuji_01.png"
     },
     {
         "id":  "61",
         "rewardType":  "7",
-        "name":  "เถี่ยหลง"
+        "name":  "เถี่ยหลง",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_tielong_01.png"
     },
     {
         "id":  "62",
         "rewardType":  "7",
-        "name":  "เถียหู่"
+        "name":  "เถียหู่",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_tiehu_01.png"
     },
     {
         "id":  "63",
         "rewardType":  "7",
-        "name":  "ซู่อวิ๋นเทา"
+        "name":  "ซู่อวิ๋นเทา",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_suyuntao_01.png"
     },
     {
         "id":  "64",
         "rewardType":  "7",
-        "name":  "เมิ่งอี้หรัน"
+        "name":  "เมิ่งอี้หรัน",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_mengyiran_01.png"
     },
     {
         "id":  "65",
         "rewardType":  "7",
-        "name":  "ไทโรน"
+        "name":  "ไทโรน",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_tailong_01.png"
     },
     {
         "id":  "66",
         "rewardType":  "7",
-        "name":  "สือโม่"
+        "name":  "สือโม่",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_shimo4_01.png"
     },
     {
         "id":  "67",
         "rewardType":  "7",
-        "name":  "สือม๋อ"
+        "name":  "สือม๋อ",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_shimo2_01.png"
     },
     {
         "id":  "68",
         "rewardType":  "7",
-        "name":  "อวี้เฟิง"
+        "name":  "อวี้เฟิง",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_yufeng_01.png"
     },
     {
         "id":  "69",
         "rewardType":  "7",
-        "name":  "ออสโล"
+        "name":  "ออสโล",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_aosiluo_01.png"
     },
     {
         "id":  "70",
         "rewardType":  "7",
-        "name":  "ตู๋กูเยี่ยน"
+        "name":  "ตู๋กูเยี่ยน",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_duguyan_01.png"
+    },
+    {
+        "id":  "71",
+        "rewardType":  "7",
+        "name":  "เย่เทียน",
+        "iconUrl":  "/code-cards/heroes/hero_icon_PC_fuzhu_M_01.png"
     },
     {
         "id":  "72",
         "rewardType":  "7",
-        "name":  "เชียนเต้าหลิว"
+        "name":  "เชียนเต้าหลิว",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_qiandaoliu_01.png"
     },
     {
         "id":  "73",
         "rewardType":  "7",
-        "name":  "ปี่ปี่ตง"
+        "name":  "ปี่ปี่ตง",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_bibidong_01.png"
     },
     {
         "id":  "74",
         "rewardType":  "7",
-        "name":  "เสอหลง"
+        "name":  "เสอหลง",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_shelong_01.png"
     },
     {
         "id":  "75",
         "rewardType":  "7",
-        "name":  "ถังเลี่ย"
+        "name":  "ถังเลี่ย",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_tanglie_01.png"
     },
     {
         "id":  "76",
         "rewardType":  "7",
-        "name":  "ถังเทียน"
+        "name":  "ถังเทียน",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_tangtian_01.png"
     },
     {
         "id":  "77",
         "rewardType":  "7",
-        "name":  "โหลวเกา"
+        "name":  "โหลวเกา",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_lougao_01.png"
     },
     {
         "id":  "78",
         "rewardType":  "7",
-        "name":  "ชื่อเซวี่ย"
+        "name":  "ชื่อเซวี่ย",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_cixue_01.png"
     },
     {
         "id":  "79",
         "rewardType":  "7",
-        "name":  "อาหยิน"
+        "name":  "อาหยิน",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_ayin_01.png"
     },
     {
         "id":  "80",
         "rewardType":  "7",
-        "name":  "มังกรสมุทร"
+        "name":  "มังกรสมุทร",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_hailong_01.png"
     },
     {
         "id":  "81",
         "rewardType":  "7",
-        "name":  "ไป๋เฉินเซียง"
+        "name":  "ไป๋เฉินเซียง",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_baichenxiang_01.png"
     },
     {
         "id":  "82",
         "rewardType":  "7",
-        "name":  "ปีศาจทะเล"
+        "name":  "ปีศาจทะเล",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_haimogui_01.png"
     },
     {
         "id":  "83",
         "rewardType":  "7",
-        "name":  "ยูเรเซีย"
+        "name":  "ยูเรเซีย",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_ouya_01.png"
     },
     {
         "id":  "84",
         "rewardType":  "7",
-        "name":  "หยางอี้อวิ๋น"
+        "name":  "หยางอี้อวิ๋น",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_yangyiyun_01.png"
     },
     {
         "id":  "85",
         "rewardType":  "7",
-        "name":  "อวี้หยวนเจิ้น"
+        "name":  "อวี้หยวนเจิ้น",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_yuyuanzhen_01.png"
     },
     {
         "id":  "86",
         "rewardType":  "7",
-        "name":  "ทะเลมายา"
+        "name":  "ทะเลมายา",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_huanxing_01.png"
     },
     {
         "id":  "87",
         "rewardType":  "7",
-        "name":  "หนิง"
+        "name":  "หนิง",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_ning_01.png"
     },
     {
         "id":  "88",
         "rewardType":  "7",
-        "name":  "เสวี่ยเปิง"
+        "name":  "เสวี่ยเปิง",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_xuebeng_01.png"
     },
     {
         "id":  "89",
         "rewardType":  "7",
-        "name":  "อวี้เสี่ยวกัง"
+        "name":  "อวี้เสี่ยวกัง",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_newyuxiaogang_01.png"
     },
     {
         "id":  "90",
         "rewardType":  "7",
-        "name":  "มุกสีม่วง"
+        "name":  "มุกสีม่วง",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_zizhenzhu_01.png"
     },
     {
         "id":  "91",
         "rewardType":  "7",
-        "name":  "เฟิงเสี้ยวเทียน"
+        "name":  "เฟิงเสี้ยวเทียน",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_fengxiaotian_01.png"
     },
     {
         "id":  "92",
         "rewardType":  "7",
-        "name":  "ไต้เหวยซือ"
+        "name":  "ไต้เหวยซือ",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_daiweisi_01.png"
+    },
+    {
+        "id":  "93",
+        "rewardType":  "7",
+        "name":  "ฮั่วอู๋ซวง",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_huowushuang_01.png"
+    },
+    {
+        "id":  "94",
+        "rewardType":  "7",
+        "name":  "เชียนสวินจี๋",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_qianxunji_01.png"
+    },
+    {
+        "id":  "95",
+        "rewardType":  "7",
+        "name":  "เสียวอู่ อาชูร่า",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_xiaowu_03.png"
+    },
+    {
+        "id":  "96",
+        "rewardType":  "7",
+        "name":  "มู่เยวียน",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_mojingwang_01.png"
+    },
+    {
+        "id":  "97",
+        "rewardType":  "7",
+        "name":  "ถังซาน อาชูร่า",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_tangsan_03.png"
+    },
+    {
+        "id":  "98",
+        "rewardType":  "7",
+        "name":  "เสี่ยวไป๋",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_xiaobai_01.png"
+    },
+    {
+        "id":  "99",
+        "rewardType":  "7",
+        "name":  "ฉีเชียนจวิน",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_qiqianjun_01.png"
+    },
+    {
+        "id":  "100",
+        "rewardType":  "7",
+        "name":  "ถังเยว่หัว",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_tangyuehua_01.png"
+    },
+    {
+        "id":  "110",
+        "rewardType":  "7",
+        "name":  "ฉีเจี้ยงหมอ",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_qixiangmo_01.png"
+    },
+    {
+        "id":  "111",
+        "rewardType":  "7",
+        "name":  "หนิวเทียน",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_niutian_01.png"
+    },
+    {
+        "id":  "112",
+        "rewardType":  "7",
+        "name":  "เชียนเริ่นเสวี่ย เทพสุริยัน",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_qianrenxue_03.png"
+    },
+    {
+        "id":  "113",
+        "rewardType":  "7",
+        "name":  "หยวนเอินหมิง",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_yuanenming_01.png"
+    },
+    {
+        "id":  "114",
+        "rewardType":  "7",
+        "name":  "จี๋เสียง",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_jixiang_01.png"
+    },
+    {
+        "id":  "115",
+        "rewardType":  "7",
+        "name":  "ถังม่อ",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_tangmo_01.png"
+    },
+    {
+        "id":  "116",
+        "rewardType":  "7",
+        "name":  "ถังซานชาติก่อน",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_qianshitangsan_01.png"
+    },
+    {
+        "id":  "117",
+        "rewardType":  "7",
+        "name":  "ฉงเหว่ย",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_chongwei_01.png"
     },
     {
         "id":  "191",
         "rewardType":  "7",
-        "name":  "ถังซานวัยเด็ก"
+        "name":  "ถังซานวัยเด็ก",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_tangsan_03.png"
     },
     {
         "id":  "192",
         "rewardType":  "7",
-        "name":  "เสียวอู่วัยเด็ก"
+        "name":  "เสียวอู่วัยเด็ก",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_xiaowu_02.png"
+    },
+    {
+        "id":  "9021",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·ถังซาน",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_tangsan_01.png"
+    },
+    {
+        "id":  "9022",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·เสียวอู่",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_xiaowu_01.png"
+    },
+    {
+        "id":  "9023",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·ไต้มู่ไป๋",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_daimubai_01.png"
+    },
+    {
+        "id":  "9024",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·หม่าหงจวิ้น",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_mahongjun_01.png"
+    },
+    {
+        "id":  "9025",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·จูจูชิง",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_zhuzhuqing_01.png"
+    },
+    {
+        "id":  "9026",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·นิ่งหรงหรง",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_ningrongrong_01.png"
+    },
+    {
+        "id":  "9027",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·ออสก้า",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_aosika_01.png"
+    },
+    {
+        "id":  "9028",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·เชียนเริ่นเสวี่ย",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_qianrenxue_01.png"
+    },
+    {
+        "id":  "9029",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·โพไซซี",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_bosaixi_01.png"
+    },
+    {
+        "id":  "9030",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·ถังฮ่าว",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_tanghao_01.png"
+    },
+    {
+        "id":  "9031",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·ตู๋กูโป๋",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_dugubo_01.png"
+    },
+    {
+        "id":  "9032",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·ถังเฉิน",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_tangchen_01.png"
+    },
+    {
+        "id":  "9033",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·หลงกง",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_longgong_01.png"
+    },
+    {
+        "id":  "9034",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·เฉินซิน",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_chenxin_01.png"
+    },
+    {
+        "id":  "9035",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·กู่หรง",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_gurong_01.png"
+    },
+    {
+        "id":  "9036",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·กุ่ยเม่ย",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_guimei_01.png"
+    },
+    {
+        "id":  "9037",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·เยว่กวน",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_yueguan_01.png"
+    },
+    {
+        "id":  "9038",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·ไป๋เฮ่อ",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_baihe_01.png"
+    },
+    {
+        "id":  "9039",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·หยางอู๋ตี๋",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_yangwudi_01.png"
+    },
+    {
+        "id":  "9040",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·หนิวเกา",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_niugao_01.png"
+    },
+    {
+        "id":  "9041",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·ไททัน",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_taitan_01.png"
+    },
+    {
+        "id":  "9042",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·นิ่งเฟิงจื้อ",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_ningfengzhi_01.png"
+    },
+    {
+        "id":  "9043",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·ถังเซี่ยว",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_tangxiao_01.png"
+    },
+    {
+        "id":  "9044",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·หลิ่วเอ้อหลง",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_liuerlong_01.png"
+    },
+    {
+        "id":  "9045",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·ฟู่หลันเต๋อ",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_fulande_01.png"
+    },
+    {
+        "id":  "9046",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·เซ่าซิน",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_shaoxin_01.png"
+    },
+    {
+        "id":  "9047",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·แม่มดสมุทร",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_haimonv_01.png"
+    },
+    {
+        "id":  "9048",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·อวี้เทียนซิน",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_yutianxin_01.png"
+    },
+    {
+        "id":  "9049",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·อวี้เสี่ยวกัง",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_yuxiaogang_01.png"
+    },
+    {
+        "id":  "9050",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·ผู้เฒ่าอสรพิษ",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_shepo_01.png"
+    },
+    {
+        "id":  "9051",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·ฮัวอู่",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_huowu_01.png"
+    },
+    {
+        "id":  "9052",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·เสียเยว่",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_xieyue_01.png"
+    },
+    {
+        "id":  "9053",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·เย่หลิงหลิง",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_yelingling_01.png"
+    },
+    {
+        "id":  "9054",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·ปู๋เล่อ",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_bule_01.png"
+    },
+    {
+        "id":  "9055",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·เอ๋อข่าว",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_ekao_01.png"
+    },
+    {
+        "id":  "9056",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·เทียนหยา",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_tianya_01.png"
+    },
+    {
+        "id":  "9057",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·ไทนอล",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_tainuo_01.png"
+    },
+    {
+        "id":  "9058",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·หูเลี่ยน่า",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_huliena_01.png"
+    },
+    {
+        "id":  "9059",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·ฉินหมิง",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_qinming_01.png"
+    },
+    {
+        "id":  "9060",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·จ้าวอู๋จี๋",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_zhaowuji_01.png"
+    },
+    {
+        "id":  "9061",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·เถี่ยหลง",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_tielong_01.png"
+    },
+    {
+        "id":  "9062",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·เถียหู่",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_tiehu_01.png"
+    },
+    {
+        "id":  "9063",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·ซู่อวิ๋นเทา",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_suyuntao_01.png"
+    },
+    {
+        "id":  "9064",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·เมิ่งอี้หรัน",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_mengyiran_01.png"
+    },
+    {
+        "id":  "9065",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·ไทโรน",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_tailong_01.png"
+    },
+    {
+        "id":  "9066",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·สือโม่",
+        "iconUrl":  "/icons_hero_fragments/9066_hero_icon_Hero_shimo2_01.png"
+    },
+    {
+        "id":  "9067",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·สือม๋อ",
+        "iconUrl":  "/icons_hero_fragments/9067_hero_icon_Hero_shimo4_01.png"
+    },
+    {
+        "id":  "9068",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·อวี้เฟิง",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_yufeng_01.png"
+    },
+    {
+        "id":  "9069",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·ออสโล",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_aosiluo_01.png"
+    },
+    {
+        "id":  "9070",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·ตู๋กูเยี่ยน",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_duguyan_01.png"
+    },
+    {
+        "id":  "9071",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·เย่เทียน",
+        "iconUrl":  "/code-cards/heroes/hero_icon_PC_fuzhu_M_01.png"
+    },
+    {
+        "id":  "9072",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·เชียนเต้าหลิว",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_qiandaoliu_01.png"
+    },
+    {
+        "id":  "9073",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·ปี่ปี่ตง",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_bibidong_01.png"
+    },
+    {
+        "id":  "9074",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·เสอหลง",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_shelong_01.png"
+    },
+    {
+        "id":  "9075",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·ถังเลี่ย",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_tanglie_01.png"
+    },
+    {
+        "id":  "9076",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·ถังเทียน",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_tangtian_01.png"
+    },
+    {
+        "id":  "9077",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·โหลวเกา",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_lougao_01.png"
+    },
+    {
+        "id":  "9078",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·ชื่อเซวี่ย",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_cixue_01.png"
+    },
+    {
+        "id":  "9079",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·อาหยิน",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_ayin_01.png"
+    },
+    {
+        "id":  "9080",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·มังกรสมุทร",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_hailong_01.png"
+    },
+    {
+        "id":  "9081",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·ไป๋เฉินเซียง",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_baichenxiang_01.png"
+    },
+    {
+        "id":  "9082",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·ปีศาจทะเล",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_haimogui_01.png"
+    },
+    {
+        "id":  "9083",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·ยูเรเซีย",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_ouya_01.png"
+    },
+    {
+        "id":  "9084",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·หยางอี้อวิ๋น",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_yangyiyun_01.png"
+    },
+    {
+        "id":  "9085",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ - อวี้หยวนเจิ้น",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_yuyuanzhen_01.png"
+    },
+    {
+        "id":  "9086",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·ทะเลมายา",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_huanxing_01.png"
+    },
+    {
+        "id":  "9087",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·หนิง",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_ning_01.png"
+    },
+    {
+        "id":  "9088",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·เสวี่ยเปิง",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_xuebeng_01.png"
+    },
+    {
+        "id":  "9089",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·อวี้เสี่ยวกัง",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_newyuxiaogang_01.png"
+    },
+    {
+        "id":  "9090",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·มุกสีม่วง",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_zizhenzhu_01.png"
+    },
+    {
+        "id":  "9091",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·เฟิงเสี้ยวเทียน",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_fengxiaotian_01.png"
+    },
+    {
+        "id":  "9092",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·ไต้เหวยซือ",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_daiweisi_01.png"
+    },
+    {
+        "id":  "9093",
+        "rewardType":  "9",
+        "name":  "ชิ้นส่วนฮั่วอู๋ซวง",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_huowushuang_01.png"
+    },
+    {
+        "id":  "9094",
+        "rewardType":  "9",
+        "name":  "ชิ้นส่วนเชียนสวินจี๋",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_qianxunji_01.png"
+    },
+    {
+        "id":  "9095",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาจารย์ · เสียวอู่ อาชูร่า",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_xiaowu_03.png"
+    },
+    {
+        "id":  "9096",
+        "rewardType":  "9",
+        "name":  "ชิ้นส่วนมู่เยวียน",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_mojingwang_01.png"
+    },
+    {
+        "id":  "9097",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาจารย์ · ถังซาน อาชูร่า",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_tangsan_03.png"
+    },
+    {
+        "id":  "9098",
+        "rewardType":  "9",
+        "name":  "ชิ้นส่วนเสี่ยวไป๋",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_xiaobai_01.png"
+    },
+    {
+        "id":  "9099",
+        "rewardType":  "9",
+        "name":  "ชิ้นส่วนฉีเชียนจวิน",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_qiqianjun_01.png"
+    },
+    {
+        "id":  "9100",
+        "rewardType":  "9",
+        "name":  "ชิ้นส่วนถังเยว่หัว",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_tangyuehua_01.png"
+    },
+    {
+        "id":  "9110",
+        "rewardType":  "9",
+        "name":  "ชิ้นส่วนฉีเจี้ยงหมอ",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_qixiangmo_01.png"
+    },
+    {
+        "id":  "9111",
+        "rewardType":  "9",
+        "name":  "ชิ้นส่วนหนิวเทียน",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_niutian_01.png"
+    },
+    {
+        "id":  "9112",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาจารย์ · เชียนเริ่นเสวี่ย เทพสุริยัน",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_qianrenxue_03.png"
+    },
+    {
+        "id":  "9113",
+        "rewardType":  "9",
+        "name":  "ชิ้นส่วนหยวนเอินหมิง",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_yuanenming_01.png"
+    },
+    {
+        "id":  "9114",
+        "rewardType":  "9",
+        "name":  "ชิ้นส่วนจี๋เสียง",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_jixiang_01.png"
+    },
+    {
+        "id":  "9115",
+        "rewardType":  "9",
+        "name":  "ชิ้นส่วนถังม่อ",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_tangmo_01.png"
+    },
+    {
+        "id":  "9116",
+        "rewardType":  "9",
+        "name":  "ชิ้นส่วนถังซานชาติก่อน",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_qianshitangsan_01.png"
+    },
+    {
+        "id":  "9117",
+        "rewardType":  "9",
+        "name":  "ชิ้นส่วนฉงเหว่ย",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_chongwei_01.png"
+    },
+    {
+        "id":  "9191",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·ถังซานวัยเด็ก",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_tangsan_03.png"
+    },
+    {
+        "id":  "9192",
+        "rewardType":  "9",
+        "name":  "เศษวิญญาณ·เสียวอู่วัยเด็ก",
+        "iconUrl":  "/code-cards/heroes/hero_icon_Hero_xiaowu_02.png"
+    },
+    {
+        "id":  "19021",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · ถังซาน",
+        "iconUrl":  "/icons_hero_fragments/19021_hero_icon1_Godmark_tangsan_01.png"
+    },
+    {
+        "id":  "19022",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · เสียวอู่",
+        "iconUrl":  "/icons_hero_fragments/19022_hero_icon1_Godmark_xiaowu_01.png"
+    },
+    {
+        "id":  "19023",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · ไต้มู่ไป๋",
+        "iconUrl":  "/icons_hero_fragments/19023_hero_icon1_Godmark_daimubai_01.png"
+    },
+    {
+        "id":  "19024",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · หม่าหงจวิ้น",
+        "iconUrl":  "/icons_hero_fragments/19024_hero_icon1_Godmark_mahongjun_01.png"
+    },
+    {
+        "id":  "19025",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · จูจูชิง",
+        "iconUrl":  "/icons_hero_fragments/19025_hero_icon1_Godmark_zhuzhuqing_01.png"
+    },
+    {
+        "id":  "19026",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · นิ่งหรงหรง",
+        "iconUrl":  "/icons_hero_fragments/19026_hero_icon1_Godmark_ningrongrong_01.png"
+    },
+    {
+        "id":  "19027",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · ออสก้า",
+        "iconUrl":  "/icons_hero_fragments/19027_hero_icon1_Godmark_aosika_01.png"
+    },
+    {
+        "id":  "19028",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · เชียนเริ่นเสวี่ย",
+        "iconUrl":  "/icons_hero_fragments/19028_hero_icon1_Godmark_qianrenxue_01.png"
+    },
+    {
+        "id":  "19029",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · โพไซซี",
+        "iconUrl":  "/icons_hero_fragments/19029_hero_icon1_Godmark_bosaixi_01.png"
+    },
+    {
+        "id":  "19030",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · ถังฮ่าว",
+        "iconUrl":  "/icons_hero_fragments/19030_hero_icon1_Godmark_tanghao_01.png"
+    },
+    {
+        "id":  "19031",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · ตู๋กูโป๋",
+        "iconUrl":  "/icons_hero_fragments/19031_hero_icon1_Godmark_dugubo_01.png"
+    },
+    {
+        "id":  "19032",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · ถังเฉิน",
+        "iconUrl":  "/icons_hero_fragments/19032_hero_icon1_Godmark_tangchen_01.png"
+    },
+    {
+        "id":  "19034",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · เฉินซิน",
+        "iconUrl":  "/icons_hero_fragments/19034_hero_icon1_Godmark_chenxin_01.png"
+    },
+    {
+        "id":  "19035",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · กู่หรง",
+        "iconUrl":  "/icons_hero_fragments/19035_hero_icon1_Godmark_gurong_01.png"
+    },
+    {
+        "id":  "19037",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · เยว่กวน",
+        "iconUrl":  "/icons_hero_fragments/19037_hero_icon1_Godmark_yueguan_01.png"
+    },
+    {
+        "id":  "19047",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · แม่มดสมุทร",
+        "iconUrl":  "/icons_hero_fragments/19047_hero_icon1_Godmark_haimonv_01.png"
+    },
+    {
+        "id":  "19073",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · ปี่ปี่ตง",
+        "iconUrl":  "/icons_hero_fragments/19073_hero_icon1_Godmark_bibidong_01.png"
+    },
+    {
+        "id":  "19074",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · เสอหลง",
+        "iconUrl":  "/icons_hero_fragments/19074_hero_icon1_Godmark_shelong_01.png"
+    },
+    {
+        "id":  "19075",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · ถังเลี่ย",
+        "iconUrl":  "/icons_hero_fragments/19075_hero_icon1_Godmark_tanglie_01.png"
+    },
+    {
+        "id":  "19077",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · โหลวเกา",
+        "iconUrl":  "/icons_hero_fragments/19077_hero_icon1_Godmark_lougao_01.png"
+    },
+    {
+        "id":  "19078",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · ชื่อเซวี่ย",
+        "iconUrl":  "/icons_hero_fragments/19078_hero_icon1_Godmark_cixue_01.png"
+    },
+    {
+        "id":  "19079",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · อาหยิน",
+        "iconUrl":  "/icons_hero_fragments/19079_hero_icon1_Godmark_ayin_01.png"
+    },
+    {
+        "id":  "19082",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · ปีศาจทะเล",
+        "iconUrl":  "/icons_hero_fragments/19082_hero_icon1_Godmark_haimogui_01.png"
+    },
+    {
+        "id":  "19084",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · หยางอี้อวิ๋น",
+        "iconUrl":  "/icons_hero_fragments/19084_hero_icon1_Godmark_yangyiyun_01.png"
+    },
+    {
+        "id":  "19087",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · หนิง",
+        "iconUrl":  "/icons_hero_fragments/19087_hero_icon1_Godmark_ning_01.png"
+    },
+    {
+        "id":  "19088",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · เสวี่ยเปิง",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_xuebeng_01.png"
+    },
+    {
+        "id":  "19089",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · อวี้เสี่ยวกัง",
+        "iconUrl":  "/icons_hero_fragments/19089_hero_icon1_Godmark_yuxiaogang_02.png"
+    },
+    {
+        "id":  "19090",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · มุกสีม่วง",
+        "iconUrl":  "/icons_hero_fragments/19090_hero_icon1_Godmark_zizhenzhu_01.png"
+    },
+    {
+        "id":  "19092",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · ไต้เหวยซือ",
+        "iconUrl":  "/icons_hero_fragments/19092_hero_icon1_Godmark_daiweisi_01.png"
+    },
+    {
+        "id":  "19093",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · ฮั่วอู๋ซวง",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_huowushuang_01.png"
+    },
+    {
+        "id":  "19094",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · เชียนสวินจี๋",
+        "iconUrl":  "/icons_hero_fragments/19094_hero_icon1_Godmark_qianxunji_01.png"
+    },
+    {
+        "id":  "19095",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · เสียวอู่ อาชูร่า",
+        "iconUrl":  "/icons_hero_fragments/19095_hero_icon1_Godmark_xiaowu_03.png"
+    },
+    {
+        "id":  "19096",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · มู่เยวียน",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_mojingwang_01.png"
+    },
+    {
+        "id":  "19097",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · ถังซาน อาชูร่า",
+        "iconUrl":  "/icons_hero_fragments/19097_hero_icon1_Godmark_tangsan_03.png"
+    },
+    {
+        "id":  "19098",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · เสี่ยวไป๋",
+        "iconUrl":  "/icons_hero_fragments/19098_hero_icon1_Godmark_xiaobai_01.png"
+    },
+    {
+        "id":  "19099",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · ฉีเชียนจวิน",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_qiqianjun_01.png"
+    },
+    {
+        "id":  "19100",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · ถังเยว่หัว",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_tangyuehua_01.png"
+    },
+    {
+        "id":  "19110",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · ฉีเจี้ยงหมอ",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_qixiangmo_01.png"
+    },
+    {
+        "id":  "19111",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · หนิวเทียน",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_niutian_01.png"
+    },
+    {
+        "id":  "19112",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · เชียนเริ่นเสวี่ย เทพสุริยัน",
+        "iconUrl":  "/icons_hero_fragments/19112_hero_icon1_Godmark_qianrenxue_03.png"
+    },
+    {
+        "id":  "19113",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · หยวนเอินหมิง",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_yuanenming_01.png"
+    },
+    {
+        "id":  "19114",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · จี๋เสียง",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_jixiang_01.png"
+    },
+    {
+        "id":  "19115",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · ถังม่อ",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_tangmo_01.png"
+    },
+    {
+        "id":  "19116",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · ถังซานชาติก่อน",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_qianshitangsan_01.png"
+    },
+    {
+        "id":  "19117",
+        "rewardType":  "9",
+        "name":  "ตราวิญญาณเทพ · ฉงเหว่ย",
+        "iconUrl":  "/code-cards/heroes/hero_icon1_Hero_chongwei_01.png"
     }
 ]

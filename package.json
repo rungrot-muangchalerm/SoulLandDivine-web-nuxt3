@@ -8,6 +8,7 @@
         "preview": "nuxt prepare && nuxt preview --host localhost --port 8081",
         "postinstall": "nuxt prepare",
         "test": "node --test",
+        "sync:heroes": "python scripts/sync-hero-catalog.py",
         "test:gacha": "node --test tests/gacha-linked-previews.test.js",
         "test:sendmail": "node --test tests/email-equipment-stars.test.js tests/email-vault.test.js"
     },

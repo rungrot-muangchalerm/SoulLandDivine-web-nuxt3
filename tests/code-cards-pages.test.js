@@ -143,7 +143,9 @@ test('template hero selector offers only game-defined SSR (Quality 2), preservin
   const catalog = JSON.parse(read('data/code-card-catalog.json'))
   assert.equal(catalog.heroes.find(h => h.id === '23')?.quality, 2)
   assert.equal(catalog.heroes.find(h => h.id === '21023')?.quality, 2)
-  assert.equal(catalog.heroes.find(h => h.id === '93')?.quality, null)
+  for (const id of ['93', '95', '97', '112']) {
+    assert.equal(catalog.heroes.find(h => h.id === id)?.quality, 2)
+  }
   assert.ok(catalog.heroes.some(h => h.quality !== 2))
   const source = read('pages/code-cards/templates.vue')
   assert.match(source, /const ssrHeroOptions = computed\(/)

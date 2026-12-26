@@ -2,8 +2,6 @@ import { existsSync } from 'node:fs'
 import { readdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import equipmentIcons from '../../../data/email-equipment-icons.json'
-import heroFragmentIds from '../../../data/email-hero-fragment-ids.json'
-import heroFragmentIcons from '../../../data/email-hero-fragment-icons.json'
 import itemIconFallbacks from '../../../data/email-item-icon-fallbacks.json'
 import hiddenWeaponIcons from '../../../data/email-hidden-weapon-icons.json'
 import clientItemNames from '../../../data/email-item-names.json'
@@ -45,7 +43,9 @@ const rewardTypes: Record<string, string> = {
 }
 
 const equipmentIconById = new Map(Object.entries(equipmentIcons))
-const heroFragmentIconById = new Map(Object.entries(heroFragmentIcons))
+const fragmentIcons = new Map(rewardCatalog
+  .filter(item => item.rewardType === '9')
+  .map(item => [item.id, item.iconUrl]))
 const itemIconFallbackById = new Map(Object.entries(itemIconFallbacks))
 const hiddenWeaponIconById = new Map(Object.entries(hiddenWeaponIcons))
 const petEggIconById = new Map(Object.entries(petEggIcons))
@@ -91,16 +91,10 @@ export default defineEventHandler(async (event) => {
   if (!existsSync(hiddenWeaponIconDirectory)) {
     throw createError({ statusCode: 500, statusMessage: 'ไม่พบโฟลเดอร์ public/icons_hidden_weapons สำหรับโหลดรูปอาวุธลับ' })
   }
-  const heroFragmentIconDirectory = resolve(iconDirectory, '..', 'icons_hero_fragments')
-  if (!existsSync(heroFragmentIconDirectory)) {
-    throw createError({ statusCode: 500, statusMessage: 'ไม่พบโฟลเดอร์ public/icons_hero_fragments สำหรับโหลดรูปเศษวิญญาณและตราวิญญาณเทพ' })
-  }
-
   const iconFiles = await readdir(iconDirectory)
   const equipmentIconFiles = new Set(await readdir(equipmentIconDirectory))
   const hiddenWeaponIconFiles = new Set(await readdir(hiddenWeaponIconDirectory))
   const petEggIconFiles = new Set(await readdir(petEggIconDirectory))
-  const heroFragmentIconFiles = new Set(await readdir(heroFragmentIconDirectory))
   const iconUrls = new Map<string, string>()
   for (const filename of iconFiles) {
     const match = /^(\d+)_.*\.png$/i.exec(filename)
@@ -129,28 +123,15 @@ export default defineEventHandler(async (event) => {
       }
     }
 
+    if (rewardType === '9' || rewardType === '2') {
+      const fragment = fragmentIcons.get(id)
+      if (fragment) return fragment
+    }
+
     const numericIconUrl = iconUrls.get(id)
     if (numericIconUrl) return numericIconUrl
 
     if (rewardType === '2' || rewardType === '9') {
-      const heroFragmentIcon = heroFragmentIconById.get(id)
-      if (heroFragmentIcon && heroFragmentIconFiles.has(heroFragmentIcon)) {
-        return `/icons_hero_fragments/${encodeURIComponent(heroFragmentIcon)}`
-      }
-
-      const numericId = Number(id)
-      const heroId = (
-        (numericId >= 9021 && numericId <= 9092)
-        || numericId === 9191
-        || numericId === 9192
-      )
-        ? String(numericId - 9000)
-        : numericId >= 19021 && numericId <= 19089
-          ? String(numericId - 19000)
-          : undefined
-      const heroIconUrl = heroId && iconUrls.get(heroId)
-      if (heroIconUrl) return heroIconUrl
-
       const fallbackId = itemIconFallbackById.get(id)
       const fallbackIconUrl = fallbackId && iconUrls.get(fallbackId)
       if (fallbackIconUrl) return fallbackIconUrl
@@ -190,9 +171,9 @@ export default defineEventHandler(async (event) => {
   for (const reward of rewardCatalog) {
     items.set(`${reward.rewardType}:${reward.id}`, {
       ...reward,
-      iconUrl: getIconUrl(reward.id, reward.rewardType),
-      name: getClientItemName(reward.id, reward.rewardType)
-        || getThaiName(reward.name)
+      iconUrl: reward.iconUrl || getIconUrl(reward.id, reward.rewardType),
+      name: getThaiName(reward.name)
+        || getClientItemName(reward.id, reward.rewardType)
         || getThaiName(soulRingNames[reward.id as keyof typeof soulRingNames])
         || getThaiName(itemNames[reward.id as keyof typeof itemNames]),
       quality: reward.rewardType === '5' ? getEquipmentQuality(reward.id) : undefined,
@@ -213,20 +194,6 @@ export default defineEventHandler(async (event) => {
         starLevel: rewardType === '5' ? getEquipmentStarLevel(id) : undefined,
       })
     }
-  }
-
-  for (const id of heroFragmentIds) {
-    const name = getClientItemName(id, '9')
-    if (!name) {
-      throw new Error(`ไม่พบชื่อภาษาไทยสำหรับเศษวิญญาณ ${id}`)
-    }
-
-    items.set(`9:${id}`, {
-      id,
-      rewardType: '9',
-      iconUrl: getIconUrl(id, '9'),
-      name,
-    })
   }
 
   return [...items.values()].sort((first, second) =>
