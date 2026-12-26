@@ -6,6 +6,7 @@ import { getAccountDatabase, getDatabase, getGameDatabase } from '../utils/datab
 import { getAdminSession } from '../utils/admin-session'
 import { sendGamePacket } from '../utils/game-server'
 import { recordOperationLog as writeOperationLog } from '../utils/operation-log'
+import { broadcastTargets } from '../utils/email-delivery'
 import { enqueueCustomEmail } from '../utils/custom-email-queue'
 import { getEmailEquipmentSelectionError } from '../utils/email-equipment'
 import {
@@ -499,42 +500,18 @@ export default defineEventHandler(async (event) => {
     return { result: affectedRows(result) }
   }
 
-  if (route === 'email/send' && body.emailType === 'allserver') {
-    const mailId = typeof body.mailId === 'string' ? body.mailId.trim() : ''
-    const serverId = typeof body.serverId === 'string' || typeof body.serverId === 'number'
-      ? String(body.serverId)
-      : ''
-    const rewards = getEmailRewards(body)
-    if (
-      !mailId
-      || !/^\d+$/.test(serverId)
-      || !Number.isSafeInteger(Number(serverId))
-      || Number(serverId) > 2147483647
-    ) {
-      throw createError({ statusCode: 400, statusMessage: 'ข้อมูลอีเมลหรือไอเทมไม่ถูกต้อง' })
-    }
-
-    const result = await sendEmailRewardBatches(rewards, (batch) => sendGamePacket({
-      mailId,
-      serverId,
-      uid: '0',
-      reward: batch.join('|'),
-    }, 10020, channel))
-    await recordOperation(event, session.username, route, body)
-    return result
-  }
-
-  if (route === 'email/sendCustom') {
+  const templateBroadcast = route === 'email/send' && body.emailType === 'allserver'
+  if (route === 'email/sendCustom' || templateBroadcast) {
     const emailType = body.emailType
     const title = typeof body.title === 'string' ? body.title.trim() : ''
     const senderName = session.username
     const content = typeof body.content === 'string' ? body.content : ''
     const rewards = getEmailRewards(body)
 
-    if (!title) {
+    if (!templateBroadcast && !title) {
       throw createError({ statusCode: 400, statusMessage: 'กรุณากรอกหัวข้ออีเมล' })
     }
-    if (!content.trim()) {
+    if (!templateBroadcast && !content.trim()) {
       throw createError({ statusCode: 400, statusMessage: 'กรุณากรอกเนื้อหาอีเมล' })
     }
     if (characterLength(title) > 255 || characterLength(senderName) > 255 || characterLength(content) > 2550) {
@@ -552,13 +529,10 @@ export default defineEventHandler(async (event) => {
     let targets: Array<{ serverId: number; uid: number }>
     if (emailType === 'allserver') {
       const selectedServer = String(body.serverId ?? '').trim()
-      if (selectedServer === '0') {
-        targets = [{ serverId: 0, uid: 0 }]
-      } else if (/^[1-9]\d*$/.test(selectedServer) && Number.isSafeInteger(Number(selectedServer))) {
-        targets = [{ serverId: Number(selectedServer), uid: 0 }]
-      } else {
-        throw createError({ statusCode: 400, statusMessage: 'กรุณาเลือกเซิร์ฟเวอร์ผู้รับให้ถูกต้อง' })
+      if (!/^(0|[1-9]\d*)$/.test(selectedServer)) {
+        throw createError({ statusCode: 400, message: 'กรุณาเลือกเซิร์ฟเวอร์ผู้รับให้ถูกต้อง' })
       }
+      targets = await broadcastTargets(Number(selectedServer), channel)
     } else if (emailType === 'personalemail') {
       targets = getCustomEmailRecipients(body.uidList)
     } else {
@@ -566,16 +540,18 @@ export default defineEventHandler(async (event) => {
     }
 
     if (!targets.length) {
-      throw createError({ statusCode: 404, statusMessage: 'ไม่พบเซิร์ฟเวอร์ผู้รับ' })
+      throw createError({ statusCode: 404, message: 'ไม่พบผู้เล่นในเซิร์ฟเวอร์และช่องทางที่เลือก' })
     }
     const nonRingRewards = rewards.filter((reward) => !isSoulRingReward(reward))
     const nonRingRewardBatches = nonRingRewards.length
       ? getEmailRewardBatches(nonRingRewards)
       : rewards.length === 0 ? [[]] : []
-    const rewardBatches = [
-      ...nonRingRewardBatches.map((batch) => ({ rewards: batch, repeatCount: 1 })),
-      ...getSoulRingEmailBatches(rewards),
-    ]
+    const rewardBatches = templateBroadcast
+      ? getEmailRewardBatches(rewards).map(batch => ({ rewards: batch, repeatCount: 1 }))
+      : [
+          ...nonRingRewardBatches.map((batch) => ({ rewards: batch, repeatCount: 1 })),
+          ...getSoulRingEmailBatches(rewards),
+        ]
     const batchCount = rewardBatches.reduce((total, batch) => total + batch.repeatCount, 0)
     const totalEmailCount = batchCount * targets.length
     if (!Number.isSafeInteger(totalEmailCount)) {
@@ -603,6 +579,7 @@ export default defineEventHandler(async (event) => {
 
     await recordOperation(event, session.username, route, { ...body, senderName })
     const jobId = enqueueCustomEmail({
+      mailId: templateBroadcast ? Number(body.mailId) : undefined,
       channel,
       username: session.username,
       title,

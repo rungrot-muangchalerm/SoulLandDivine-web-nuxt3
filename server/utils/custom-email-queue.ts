@@ -1,11 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import NodeCache from 'node-cache'
-import { sendGamePacket } from './game-server'
-
-export interface CustomEmailTarget {
-  serverId: number
-  uid: number
-}
+import { deliverEmail, type EmailTarget } from './email-delivery'
 
 interface CustomEmailJobInput {
   channel: string
@@ -13,7 +8,8 @@ interface CustomEmailJobInput {
   title: string
   senderName: string
   content: string
-  targets: CustomEmailTarget[]
+  mailId?: number
+  targets: EmailTarget[]
   rewardBatches: Array<{ rewards: string[]; repeatCount: number }>
 }
 
@@ -67,24 +63,8 @@ async function processQueue() {
             for (let repeatIndex = 0; repeatIndex < batch.repeatCount; repeatIndex += 1) {
               batchIndex += 1
               try {
-                const result = await sendGamePacket({
-                  serverId: recipient.serverId,
-                  uid: recipient.uid,
-                  title: job.title,
-                  senderName: job.senderName,
-                  content: job.content,
-                  reward: batch.rewards.join('|'),
-                }, 10045, job.channel) as { result?: number; message?: string } | null
-
-                if (result?.result === 1) {
-                  job.sent += 1
-                } else {
-                  recordFailure(
-                    job,
-                    `${recipient.serverId}:${recipient.uid} (ชุด ${batchIndex})`,
-                    result?.message || 'Game Server ไม่ยืนยันการส่งอีเมล',
-                  )
-                }
+                await deliverEmail(job, recipient, batch.rewards.join('|'))
+                job.sent += 1
               } catch (error) {
                 recordFailure(
                   job,

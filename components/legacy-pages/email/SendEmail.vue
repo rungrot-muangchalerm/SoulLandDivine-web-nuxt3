@@ -1030,20 +1030,20 @@ const DEFAULT_EMAIL_CONTENT = 'ขออภัยในความไม่ส�
                     const result = typeof response.data === 'string'
                         ? JSON.parse(response.data)
                         : response.data
-                    if (this.customContent && result?.queued && typeof result.jobId === 'string') {
+                    if (result?.queued && typeof result.jobId === 'string') {
                         const job = await this.waitForEmailJob(result.jobId)
                         if (job.status === 'failed') {
                             throw new Error(job.error || 'งานส่งอีเมลหยุดทำงาน')
                         }
                         if (job.result === 1) {
-                            BsMessage.success(`ส่งอีเมลสำเร็จ ${job.sent.toLocaleString()}/${job.total.toLocaleString()} ฉบับ`)
+                            BsMessage.success(`ตรวจพบจดหมายครบ ${job.sent.toLocaleString()} ฉบับ สำหรับผู้รับ ${job.targetCount.toLocaleString()} คน`)
                             this.handleCancle(true)
                         } else {
                             const failedSamples = Array.isArray(job.failures)
                                 ? job.failures.map(item => `${item.recipient}: ${item.message}`).join('\n')
                                 : ''
                             BsMessage.error([
-                                `ส่งสำเร็จ ${job.sent.toLocaleString()}/${job.total.toLocaleString()} ฉบับ; ล้มเหลว ${job.failedCount.toLocaleString()} ฉบับ`,
+                                `ส่งสำเร็จ ${job.sent.toLocaleString()}/${job.total.toLocaleString()} ฉบับ ยังยืนยันไม่ได้ ${job.failedCount.toLocaleString()} ฉบับ กรุณาตรวจสอบก่อนส่งซ้ำ`,
                                 failedSamples ? `ตัวอย่างรายการที่ไม่สำเร็จ:\n${failedSamples}` : ''
                             ].filter(Boolean).join('\n'))
                         }
