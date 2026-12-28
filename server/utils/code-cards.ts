@@ -32,8 +32,13 @@ function encrypt(code: string, key: Buffer) {
 export function decryptCardCode(value: string, event: H3Event) {
   const bytes = Buffer.from(value, 'base64')
   const cipher = createDecipheriv('aes-256-gcm', encryptionKey(event), bytes.subarray(0, 12))
-  cipher.setAuthTag(bytes.subarray(12, 28))
-  return Buffer.concat([cipher.update(bytes.subarray(28)), cipher.final()]).toString('utf8')
+  try {
+    cipher.setAuthTag(bytes.subarray(12, 28))
+    return Buffer.concat([cipher.update(bytes.subarray(28)), cipher.final()]).toString('utf8')
+  } catch {
+    // Historical cards may only have a usable redemption hash.
+    return ''
+  }
 }
 export function cardInput(input: unknown) {
   try {
@@ -81,9 +86,10 @@ export async function generateCards(event: H3Event, templateId: string, quantity
     try { rewards = buildCardRewards(card) } catch (e) { throw createError({ statusCode: 400, statusMessage: (e as Error).message }) }
     const snapshot = JSON.stringify(card)
     await connection.execute('INSERT INTO character_card_batches (id,template_id,name,quantity,snapshot_json,created_by) VALUES (?,?,?,?,?,?)', [batchId, templateId, card.name, quantity, snapshot, username])
+    const year = new Intl.DateTimeFormat('en-US', { year: 'numeric', timeZone: 'Asia/Bangkok' }).format(new Date())
     for (let i = 0; i < quantity; i++) {
-      const raw = `SLC${randomBytes(12).toString('hex').toUpperCase()}`
-      const display = `SLC-${raw.slice(3, 11)}-${raw.slice(11, 19)}-${raw.slice(19)}`
+      const display = `CVE-${year}-${randomBytes(12).toString('hex').toUpperCase()}`
+      const raw = display.replaceAll('-', '')
       await connection.execute('INSERT INTO character_card_codes (code_hash,code_ciphertext,batch_id,status,reward_string,snapshot_json) VALUES (?,?,?,\'ready\',?,?)', [createHash('sha256').update(raw).digest('hex'), encrypt(display, key), batchId, rewards, snapshot])
     }
     await connection.commit()

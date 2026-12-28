@@ -28,9 +28,9 @@ async function downloadCard() {
         <strong class="hero-name">{{ card.previewDefinition?.name ?? card.definition.name }}</strong>
         <span class="card-status" :class="{ redeemed: card.status === 'used' }">{{ card.status === 'used' ? 'ใช้แล้ว' : 'พร้อมใช้' }}</span>
       </div>
-      <div class="code-line">{{ card.code }}</div>
+      <div class="code-line">{{ card.code || 'แสดงรหัสไม่ได้ กรุณาใช้รหัสบนบัตรเดิม' }}</div>
       <p v-if="card.status === 'used' && card.redeemedUid" class="redeemer">ผู้รับ: {{ card.redeemedUid }}</p>
-      <button type="button" class="download-btn" :disabled="downloading" :aria-label="'ดาวน์โหลดบัตร ' + card.code" @click="downloadCard">
+      <button type="button" class="download-btn" :disabled="downloading || !card.code" :aria-label="'ดาวน์โหลดบัตร ' + card.code" @click="downloadCard">
         <i class="fa-solid fa-download" aria-hidden="true"></i>
         {{ downloading ? 'กำลังเตรียม PNG…' : 'ดาวน์โหลดบัตร PNG' }}
       </button>

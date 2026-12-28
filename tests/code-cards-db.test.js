@@ -31,7 +31,7 @@ test('real DB issuance is idempotent, encrypted and immutable after editing temp
     await admin.query(`CREATE DATABASE \`${dbName}\` CHARACTER SET utf8mb4`)
     pool = mysql.createPool({ ...settings, database: dbName, connectionLimit: 6 })
     globalThis.__cardDb = pool
-    const migration = readFileSync(new URL('../../SoulLandDivine-server/docs/database/migrations/2026-11-19-code-cards.sql', import.meta.url), 'utf8')
+    const migration = readFileSync(new URL('./fixtures/code-cards.sql', import.meta.url), 'utf8')
     for (const sql of migration.replace(/^--.*$/gm, '').split(';').filter(x => x.trim())) await pool.query(sql)
     const definition = structuredClone(catalog.defaultCard)
     const heroJob = catalog.heroes.find(h => h.id === definition.heroId)?.job
@@ -49,7 +49,12 @@ test('real DB issuance is idempotent, encrypted and immutable after editing temp
     const [codes] = await pool.query('SELECT * FROM character_card_codes')
     assert.equal(codes.length, 2)
     assert.notEqual(codes[0].code_hash, codes[1].code_hash)
-    assert.match(decryptCardCode(codes[0].code_ciphertext, {}), /^SLC-[0-9A-F]{8}-[0-9A-F]{8}-[0-9A-F]{8}$/)
+    const display = decryptCardCode(codes[0].code_ciphertext, {})
+    const year = new Intl.DateTimeFormat('en-US', { year: 'numeric', timeZone: 'Asia/Bangkok' }).format(new Date())
+    assert.match(display, new RegExp('^CVE-' + year + '-[0-9A-F]{24}$'))
+    const { createHash } = await import('node:crypto')
+    assert.equal(createHash('sha256').update(display.replaceAll('-', '')).digest('hex'), codes[0].code_hash)
+    assert.equal(decryptCardCode(Buffer.alloc(60).toString('base64'), {}), '')
     assert.equal(codes[0].reward_string.split('|').length, 16)
     definition.talentValue = 0
     await pool.execute('UPDATE character_card_templates SET definition_json=? WHERE id=?', [JSON.stringify(definition), templateId])
