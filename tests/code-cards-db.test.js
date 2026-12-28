@@ -23,7 +23,7 @@ source = source.replace(/import \{ getAdminSession \}[^\n]+/, 'const getAdminSes
   .replace(/import catalog[^\n]+/, 'const catalog = globalThis.__cardCatalog')
 const { generateCards, decryptCardCode, updateCardTemplate, cardInput } = await loadModule(source)
 
-test('real DB issuance is idempotent, encrypted and immutable after editing template', async () => {
+test('real DB issuance is idempotent, plaintext CVE and immutable after editing template', async () => {
   const dbName = `code_cards_webtest_${randomUUID().replaceAll('-', '')}`
   const admin = await mysql.createConnection(settings)
   let pool
@@ -48,12 +48,12 @@ test('real DB issuance is idempotent, encrypted and immutable after editing temp
     assert.ok(results.every(x => x.batchId === requestId))
     const [codes] = await pool.query('SELECT * FROM character_card_codes')
     assert.equal(codes.length, 2)
-    assert.notEqual(codes[0].code_hash, codes[1].code_hash)
-    const display = decryptCardCode(codes[0].code_ciphertext, {})
+    assert.notEqual(codes[0].code_text, codes[1].code_text)
+    const display = codes[0].code_text
     const year = new Intl.DateTimeFormat('en-US', { year: 'numeric', timeZone: 'Asia/Bangkok' }).format(new Date())
     assert.match(display, new RegExp('^CVE-' + year + '-[0-9A-F]{24}$'))
-    const { createHash } = await import('node:crypto')
-    assert.equal(createHash('sha256').update(display.replaceAll('-', '')).digest('hex'), codes[0].code_hash)
+    assert.equal(codes[0].code_hash, null)
+    assert.equal(codes[0].code_ciphertext, null)
     assert.equal(decryptCardCode(Buffer.alloc(60).toString('base64'), {}), '')
     assert.equal(codes[0].reward_string.split('|').length, 16)
     definition.talentValue = 0

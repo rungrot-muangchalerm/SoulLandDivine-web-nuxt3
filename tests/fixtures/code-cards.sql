@@ -21,8 +21,10 @@ CREATE TABLE `character_card_batches` (
 CREATE TABLE `character_card_codes` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `batch_id` varchar(36) NOT NULL,
-  `code_hash` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  `code_ciphertext` varchar(256) NOT NULL,
+  `code_hash` char(64) CHARACTER SET ascii COLLATE ascii_bin NULL,
+  `code_ciphertext` varchar(256) NULL,
+  `code_text` varchar(33) CHARACTER SET ascii COLLATE ascii_bin NULL,
+  UNIQUE KEY `uq_card_code_text` (`code_text`),
   `status` varchar(16) NOT NULL DEFAULT 'ready',
   `reward_string` text NOT NULL,
   `snapshot_json` longtext NOT NULL,

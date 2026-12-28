@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto'
+import { createDecipheriv, createHash, randomBytes } from 'node:crypto'
 import type { RowDataPacket } from 'mysql2'
 import type { H3Event } from 'h3'
 import { getAdminSession } from './admin-session'
@@ -22,12 +22,6 @@ function encryptionKey(event: H3Event) {
   const secret = useRuntimeConfig(event).adminJwtSecret
   if (typeof secret !== 'string' || secret.length < 32) throw createError({ statusCode: 503, statusMessage: 'ยังไม่ได้ตั้งค่ากุญแจระบบ' })
   return createHash('sha256').update(`character-card:${secret}`).digest()
-}
-function encrypt(code: string, key: Buffer) {
-  const iv = randomBytes(12)
-  const cipher = createCipheriv('aes-256-gcm', key, iv)
-  const bytes = Buffer.concat([cipher.update(code, 'utf8'), cipher.final()])
-  return Buffer.concat([iv, cipher.getAuthTag(), bytes]).toString('base64')
 }
 export function decryptCardCode(value: string, event: H3Event) {
   const bytes = Buffer.from(value, 'base64')
@@ -69,7 +63,6 @@ export function cardInput(input: unknown) {
 }
 export async function generateCards(event: H3Event, templateId: string, quantity: number, username: string, batchId: string) {
   if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 200) throw createError({ statusCode: 400, statusMessage: 'เจนได้ครั้งละ 1–200 ใบ' })
-  const key = encryptionKey(event)
   const connection = await getGameDatabase().getConnection()
   try {
     await connection.beginTransaction()
@@ -89,8 +82,7 @@ export async function generateCards(event: H3Event, templateId: string, quantity
     const year = new Intl.DateTimeFormat('en-US', { year: 'numeric', timeZone: 'Asia/Bangkok' }).format(new Date())
     for (let i = 0; i < quantity; i++) {
       const display = `CVE-${year}-${randomBytes(12).toString('hex').toUpperCase()}`
-      const raw = display.replaceAll('-', '')
-      await connection.execute('INSERT INTO character_card_codes (code_hash,code_ciphertext,batch_id,status,reward_string,snapshot_json) VALUES (?,?,?,\'ready\',?,?)', [createHash('sha256').update(raw).digest('hex'), encrypt(display, key), batchId, rewards, snapshot])
+      await connection.execute('INSERT INTO character_card_codes (code_text,batch_id,status,reward_string,snapshot_json) VALUES (?,?,\'ready\',?,?)', [display, batchId, rewards, snapshot])
     }
     await connection.commit()
     return { batchId, quantity }
