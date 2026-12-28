@@ -93,6 +93,16 @@ test('real DB issuance is idempotent, plaintext CVE and immutable after editing 
     assert.equal(stillReady.reward_string, after[1].reward_string, 'failed edit modified live gift')
     const [[count]] = await pool.query('SELECT COUNT(*) AS n FROM character_card_batches')
     assert.equal(count.n, 1)
+    // A recovered SLC has display text, while an unredeemed SLC has none.
+    await pool.query(`INSERT INTO character_card_codes (batch_id,code_hash,code_text,status,reward_string,snapshot_json)
+      SELECT id,REPEAT('a',64),NULL,'ready','fixture','{}' FROM character_card_batches
+      UNION ALL SELECT id,REPEAT('b',64),'SLC-test','used','fixture','{}' FROM character_card_batches`)
+    const archive = readFileSync(new URL('../server/api/code-cards/archive.get.ts', import.meta.url), 'utf8')
+    const sql = archive.match(/"SELECT c\.id,[^"]+LIMIT \? OFFSET \?"/)[0].slice(1, -1)
+    const [first] = await pool.execute(sql, [2, 0])
+    const [last] = await pool.execute(sql, [2, 2])
+    assert.deepEqual(first.map(x => [x.code_text.slice(0, 4), x.status]), [['CVE-', 'ready'], ['CVE-', 'used']])
+    assert.deepEqual(last.map(x => x.code_text), [null, 'SLC-test'])
   } finally {
     if (pool) await pool.end()
     if (!/^code_cards_webtest_[a-f0-9]{32}$/.test(dbName)) throw new Error('Unsafe test schema')

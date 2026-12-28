@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 const source = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
 
-test('archive paginates globally by unused before used, not within one page', () => {
+test('archive paginates with CVE before legacy cards, then unused before used across pages', () => {
   const endpoint = source('server/api/code-cards/archive.get.ts')
-  assert.match(endpoint, /ORDER BY CASE WHEN c\.status = 'used' THEN 1 ELSE 0 END ASC, b\.created_at DESC, c\.id DESC LIMIT \? OFFSET \?/)
+  assert.match(endpoint, /ORDER BY CASE WHEN c\.code_text LIKE 'CVE-%' THEN 0 ELSE 1 END ASC, CASE WHEN c\.status = 'used' THEN 1 ELSE 0 END ASC, b\.created_at DESC, c\.id DESC LIMIT \? OFFSET \?/)
   assert.match(endpoint, /COUNT\(\*\) AS total/)
 })
 
