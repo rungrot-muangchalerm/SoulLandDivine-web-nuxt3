@@ -69,7 +69,7 @@ export async function latestPlayableVersion(directory: string, player: string) {
       || version.split('.').slice(0, 2).join('.') !== player.split('.').slice(0, 2).join('.')
       || compareVersions(version, player) <= 0 || !fields.Signature || !/^[a-f0-9]{64}$/.test(fields.Sha256)) return player
     const file = await stat(join(base, 'Assets_' + version, 'lua.zip'))
-    if (!file.isFile() || file.size !== Number(fields.Size) || file.size <= 0 || file.size > 16777216) return player
+    if (!file.isFile() || file.size !== Number(fields.Size) || file.size <= 0 || file.size > (compareVersions(player, '0.11.0') >= 0 ? 2 * 1024 ** 3 : 16 * 1024 ** 2)) return player
     return version
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') console.warn('Unable to read Lua catalog for', player)
