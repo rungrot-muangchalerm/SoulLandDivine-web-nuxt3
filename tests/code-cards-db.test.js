@@ -21,7 +21,7 @@ source = source.replace(/import \{ getAdminSession \}[^\n]+/, 'const getAdminSes
   .replace(/import \{ getGameDatabase \}[^\n]+/, 'const getGameDatabase = () => globalThis.__cardDb')
   .replace(/import \{ buildCardRewards, validateCard, matchesHeroEquipmentJob, normalizeCardEquipmentStars \}[^\n]+/, 'const { buildCardRewards, validateCard, matchesHeroEquipmentJob, normalizeCardEquipmentStars } = globalThis.__cardHelpers')
   .replace(/import catalog[^\n]+/, 'const catalog = globalThis.__cardCatalog')
-const { generateCards, decryptCardCode, updateCardTemplate, cardInput } = await loadModule(source)
+const { generateCards, updateCardTemplate, cardInput } = await loadModule(source)
 
 test('real DB issuance is idempotent, plaintext CVE and immutable after editing template', async () => {
   const dbName = `code_cards_webtest_${randomUUID().replaceAll('-', '')}`
@@ -54,7 +54,6 @@ test('real DB issuance is idempotent, plaintext CVE and immutable after editing 
     assert.match(display, new RegExp('^CVE-' + year + '-[0-9A-F]{24}$'))
     assert.equal(codes[0].code_hash, null)
     assert.equal(codes[0].code_ciphertext, null)
-    assert.equal(decryptCardCode(Buffer.alloc(60).toString('base64'), {}), '')
     assert.equal(codes[0].reward_string.split('|').length, 16)
     definition.talentValue = 0
     await pool.execute('UPDATE character_card_templates SET definition_json=? WHERE id=?', [JSON.stringify(definition), templateId])

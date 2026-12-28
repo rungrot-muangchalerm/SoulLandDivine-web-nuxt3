@@ -1,4 +1,4 @@
-import { createDecipheriv, createHash, randomBytes } from 'node:crypto'
+import { randomBytes } from 'node:crypto'
 import type { RowDataPacket } from 'mysql2'
 import type { H3Event } from 'h3'
 import { getAdminSession } from './admin-session'
@@ -17,22 +17,6 @@ export async function cardAdmin(event: H3Event) {
   }
   setHeader(event, 'Cache-Control', 'no-store')
   return session
-}
-function encryptionKey(event: H3Event) {
-  const secret = useRuntimeConfig(event).adminJwtSecret
-  if (typeof secret !== 'string' || secret.length < 32) throw createError({ statusCode: 503, statusMessage: 'ยังไม่ได้ตั้งค่ากุญแจระบบ' })
-  return createHash('sha256').update(`character-card:${secret}`).digest()
-}
-export function decryptCardCode(value: string, event: H3Event) {
-  const bytes = Buffer.from(value, 'base64')
-  const cipher = createDecipheriv('aes-256-gcm', encryptionKey(event), bytes.subarray(0, 12))
-  try {
-    cipher.setAuthTag(bytes.subarray(12, 28))
-    return Buffer.concat([cipher.update(bytes.subarray(28)), cipher.final()]).toString('utf8')
-  } catch {
-    // Historical cards may only have a usable redemption hash.
-    return ''
-  }
 }
 export function cardInput(input: unknown) {
   try {
