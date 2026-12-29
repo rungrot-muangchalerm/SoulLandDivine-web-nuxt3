@@ -88,3 +88,11 @@ test('template delivery uses the per-player protocol and rejects UID zero or wro
     payload: { mailId: 5, serverIdAndUid: '1001:100100001', reward: '9095:9:370' },
   }])
 })
+
+test('template packet keeps the exact decimal quantity past JS safe integer range', async () => {
+  const api = setup([])
+  const reward = '501:1:9223372036854775807'
+  await api.deliverEmail({ ...job, mailId: 5 }, { serverId: 1001, uid: 100100001 }, reward)
+  assert.equal(api.packets.length, 1)
+  assert.equal(api.packets[0].payload.reward, reward)
+})

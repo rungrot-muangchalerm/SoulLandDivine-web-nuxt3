@@ -129,8 +129,8 @@
                 </div>
                 <label v-if="form.emailType === 'personalemail'" class="email-field email-uid-field">
                     <span>UID ผู้เล่น</span>
-                    <bs-input v-model="form.uidList" placeholder="เช่น 123456 หรือหลายคนคั่นด้วย |"></bs-input>
-                    <small class="email-help">ใช้เซิร์ฟเวอร์ {{ selectedServer || 'ที่เลือกจากแถบด้านบน' }} อัตโนมัติ</small>
+                    <bs-input v-model="form.uidList" placeholder="เช่น 001 หรือ 001|042|089"></bs-input>
+                    <small class="email-help">{{ recipientPreview || 'เลือกเซิร์ฟเวอร์ แล้วกรอก UID สั้นหรือเต็ม' }}</small>
                 </label>
                 </div>
             </section>
@@ -382,6 +382,7 @@
 </template>
 
 <script>
+    import { mailRecipients, validMailQuantity, mailQuantityLimit } from '~/utils/mail-input'
     import itemNames from '~/data/item-names-th.json'
     import { createAdminWords } from '~/utils/admin-state'
     import { getCookie, setCookie } from '~/utils/cookies'
@@ -564,6 +565,14 @@ const DEFAULT_EMAIL_CONTENT = 'ขออภัยในความไม่ส�
                 ].filter(Boolean)
 
                 return summary.length ? summary.join(' · ') : 'ยังไม่ได้ตั้งค่ารายละเอียดอีเมล'
+            },
+            recipientPreview () {
+                if (!this.selectedServer || !this.form.uidList.trim()) return ''
+                try {
+                    return 'ผู้รับ ' + mailRecipients(this.form.uidList, String(this.selectedServer)).map(r => r.uid).join(', ')
+                } catch (error) {
+                    return error.message
+                }
             },
             templateRewardItems () {
                 if (!this.selectedEmailTemplate?.reward) return []
@@ -796,8 +805,8 @@ const DEFAULT_EMAIL_CONTENT = 'ขออภัยในความไม่ส�
             },
             applyQuantityToSelectedRewards () {
                 const quantity = String(this.manualReward.quantity).trim()
-                if (!/^[1-9]\d*$/.test(quantity) || Number(quantity) > 2147483647) {
-                    BsMessage.error('จำนวนไอเทมต้องเป็นจำนวนเต็มบวกไม่เกิน 2147483647')
+                if (this.selectedRewards.some(item => !validMailQuantity(quantity, String(item.rewardType)))) {
+                    BsMessage.error('จำนวนต้องเป็นจำนวนเต็มบวกในช่วงที่ไอเทมทุกชนิดที่เลือกใช้ได้')
                     return
                 }
                 for (const reward of this.selectedRewards) {
@@ -930,12 +939,19 @@ const DEFAULT_EMAIL_CONTENT = 'ขออภัยในความไม่ส�
                     return
                 }
 
+                if (this.form.emailType === 'personalemail') {
+                    try {
+                        mailRecipients(this.form.uidList, String(this.selectedServer))
+                    } catch (error) {
+                        BsMessage.error(error.message)
+                        return
+                    }
+                }
                 const incompleteReward = this.selectedRewards.find(reward =>
-                    !/^[1-9]\d*$/.test(String(reward.quantity ?? '').trim())
-                    || Number(reward.quantity) > 2147483647,
+                    !validMailQuantity(String(reward.quantity ?? '').trim(), String(reward.rewardType)),
                 )
                 if (incompleteReward) {
-                    BsMessage.error(`จำนวนของไอเทม ID ${incompleteReward.id} ต้องเป็นจำนวนเต็มบวกไม่เกิน 2147483647`)
+                    BsMessage.error(`จำนวนของไอเทม ID ${incompleteReward.id} ต้องเป็นจำนวนเต็มบวกไม่เกิน ${mailQuantityLimit(String(incompleteReward.rewardType))}`)
                     return
                 }
                 const incompleteSoulRing = this.selectedRewards.find((reward) => {

@@ -1,3 +1,4 @@
+import { mailRecipients, validEmailReward } from '../../utils/mail-input'
 import { timingSafeEqual } from 'node:crypto'
 import { getCookie } from 'h3'
 import { readFile } from 'node:fs/promises'
@@ -46,53 +47,8 @@ function getEmailRewards(body: Body) {
   return rewards.filter((reward): reward is string => Boolean(reward))
 }
 
-function getCustomEmailRecipients(value: unknown) {
-  if (typeof value !== 'string') {
-    throw createError({ statusCode: 400, statusMessage: 'กรุณาระบุ serverId:UID ของผู้รับ' })
-  }
-
-  const entries = value.split('|').map((entry) => entry.trim())
-  if (!entries.length || entries.length > 50) {
-    throw createError({ statusCode: 400, statusMessage: 'ระบุผู้รับได้ตั้งแต่ 1 ถึง 50 คนต่อครั้ง' })
-  }
-
-  const recipients = entries.map((entry) => {
-    const match = /^([1-9]\d*):([1-9]\d*)$/.exec(entry)
-    if (!match) {
-      throw createError({ statusCode: 400, statusMessage: 'รูปแบบผู้รับไม่ถูกต้อง ใช้ serverId:UID และคั่นหลายคนด้วย |' })
-    }
-
-    const serverId = Number(match[1])
-    const uid = Number(match[2])
-    if (
-      !Number.isSafeInteger(serverId)
-      || serverId > 2147483647
-      || !Number.isSafeInteger(uid)
-      || uid > 2147483647
-    ) {
-      throw createError({ statusCode: 400, statusMessage: 'serverId หรือ UID ต้องไม่เกิน 2147483647' })
-    }
-    return { serverId, uid }
-  })
-
-  if (new Set(recipients.map(({ serverId, uid }) => `${serverId}:${uid}`)).size !== recipients.length) {
-    throw createError({ statusCode: 400, statusMessage: 'มีผู้รับซ้ำในรายการ' })
-  }
-  return recipients
-}
-
 function characterLength(value: string) {
   return value.length
-}
-
-function validEmailReward(value: string) {
-  const match = /^([1-9]\d*):(1|2|3|4|5|6|7|9|11|13|21):([1-9]\d*)(?:@([0-9:]+))?$/.exec(value)
-  if (!match) return false
-  if (match[2] === '3' && !/^[1-9]\d*$/.test(match[4] || '')) return false
-  const numericValues = [match[1], match[3], ...(match[4] ? match[4].split(':') : [])]
-  return numericValues.every((item) =>
-    Number.isSafeInteger(Number(item)) && Number(item) <= 2147483647,
-  )
 }
 
 function validateEmailEquipmentSelections(rewards: string[], selections: unknown) {
@@ -410,16 +366,22 @@ export default defineEventHandler(async (event) => {
   if (!allChannels) body.channel = channel
   if (['email/send', 'email/sendCustom'].includes(route) && body.emailType === 'personalemail') {
     const serverId = String(body.serverId ?? '').trim()
-    if (/^[1-9]\d*$/.test(serverId) && typeof body.uidList === 'string') {
-      const recipients = getCustomEmailRecipients(body.uidList.split('|').map((entry) => {
-        const uid = entry.trim()
-        return uid.includes(':') ? uid : `${serverId}:${uid}`
-      }).join('|'))
-      if (recipients.some((recipient) => recipient.serverId !== Number(serverId))) {
-        throw createError({ statusCode: 400, statusMessage: 'ผู้รับต้องอยู่ในเซิร์ฟเวอร์ที่เลือก' })
-      }
-      body.uidList = recipients.map((recipient) => `${recipient.serverId}:${recipient.uid}`).join('|')
+    if (typeof body.uidList !== 'string') throw createError({ statusCode: 400, message: 'กรุณาระบุ UID' })
+    let recipients
+    try {
+      recipients = mailRecipients(body.uidList, serverId)
+    } catch (error) {
+      throw createError({ statusCode: 400, message: (error as Error).message })
     }
+    const [rows] = await getGameDatabase().execute(
+      'SELECT uid FROM `character` WHERE main = ? AND uid IN (' + recipients.map(() => '?').join(',') + ')' +
+        (channel ? ' AND channelName = ?' : ''),
+      [Number(serverId), ...recipients.map(r => r.uid), ...(channel ? [channel] : [])],
+    )
+    const found = new Set((rows as { uid: number }[]).map(row => Number(row.uid)))
+    const missing = recipients.filter(r => !found.has(r.uid))
+    if (missing.length) throw createError({ statusCode: 404, message: 'ไม่พบ UID ' + missing.map(r => r.uid).join(', ') })
+    body.uidList = recipients.map(r => `${r.serverId}:${r.uid}`).join('|')
   }
   if (route.startsWith('users/') && route !== 'users/changePsw' && session.authorization !== 'admin') {
     throw createError({ statusCode: 403, statusMessage: 'ไม่มีสิทธิ์จัดการผู้ใช้หรือประวัติการทำงาน' })
@@ -534,7 +496,7 @@ export default defineEventHandler(async (event) => {
       }
       targets = await broadcastTargets(Number(selectedServer), channel)
     } else if (emailType === 'personalemail') {
-      targets = getCustomEmailRecipients(body.uidList)
+      targets = mailRecipients(String(body.uidList), String(body.serverId).trim())
     } else {
       throw createError({ statusCode: 400, statusMessage: 'ประเภทผู้รับอีเมลไม่ถูกต้อง' })
     }
