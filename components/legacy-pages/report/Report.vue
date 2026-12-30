@@ -17,7 +17,7 @@
                 </bs-select>
                 <bs-input class="mr10" placeholder="กรอกรหัสเซิร์ฟเวอร์เริ่มต้น" v-model="startServerId"></bs-input>
                 <bs-input class="mr10" placeholder="กรอกรหัสเซิร์ฟเวอร์สิ้นสุด" v-model="endServerId"></bs-input>
-                <bs-button type="primary" @click="handleSearch(type,startServerId,endServerId,cur_page,page_size)">{{ words.button.search }}</bs-button>
+                <bs-button type="primary" @click="searchList">{{ words.button.search }}</bs-button>
             </div>
             <bs-table :data="tableData" border ref="multipleTable" class="w-100">
                 <bs-table-column prop="serverId" label="ServerId" align="center"></bs-table-column>
@@ -39,8 +39,8 @@
             <!-- 分页 -->
             <div class="pagination">
                 <bs-pagination 
-                    @current-change="handleCurrentChange"
-                    v-model:current-page="cur_page" 
+                    @current-change="goToPage"
+                    :current-page="cur_page"
                     layout="prev, pager, next, jumper" 
                     :total="total_size" 
                     :page-size="page_size"
@@ -63,13 +63,17 @@
 </template>
 
 <script>
+    import { pagedList } from '~/utils/paged-list'
     import { createAdminWords } from '~/utils/admin-state'
     import { getCookie, setCookie } from '~/utils/cookies'
 import { BsMessage } from '~/utils/bootstrap-message'
 
     export default {
-        
-        setup () { return { words: createAdminWords(), selectedServer: useCookie('selectedServer', { default: () => '' }) } },
+        mixins: [pagedList({
+            fields: ['type', 'startServerId', 'endServerId'], required: ['type', 'startServerId', 'endServerId'],
+            load: vm => vm.handleSearch(vm.type, vm.startServerId, vm.endServerId, vm.cur_page, vm.page_size)
+        })],
+        setup () { return { words: createAdminWords(), selectedServer: useCookie('selectedServer') } },
         data () {
             return {
                 type: '',
@@ -110,14 +114,12 @@ import { BsMessage } from '~/utils/bootstrap-message'
                 reason:undefined   //禁言、冻结原因
             }
         },
-        mounted () {
-            
-        },
+
         watch: {
             selectedServer: {
                 immediate: true,
                 handler (server) {
-                    if (server) {
+                    if (server && !this.$route.query.startServerId && !this.$route.query.endServerId) {
                         this.startServerId = server;
                         this.endServerId = server;
                     }
@@ -125,12 +127,9 @@ import { BsMessage } from '~/utils/bootstrap-message'
             }
         },
         methods: {
-            // 分页导航
-            handleCurrentChange (cur) {
-                this.handleSearch(this.type,this.startServerId,this.endServerId,cur,this.page_size);
-            },
             // 查询举报
             handleSearch (type,start,end,cur_page,page_size) {
+                const request = ++this.listRequest
                 if (this.type === '' || this.startServerId === '' || this.endServerId === '') {
                     BsMessage.error('กรุณากรอกเงื่อนไขการค้นหาให้ครบ');
                 } else {
@@ -144,6 +143,7 @@ import { BsMessage } from '~/utils/bootstrap-message'
                     }
                     this.$api.post('/api/report/search', params)
                     .then((res) => {
+                        if (request !== this.listRequest) return
                         if (res.data.result === 1) {
                             for (let i = 0; i < res.data.list.length; i++) {
                                 let type = res.data.list[i].type

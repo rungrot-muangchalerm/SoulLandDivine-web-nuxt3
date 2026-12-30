@@ -17,7 +17,7 @@
                 </bs-select>
                 <bs-input class="mr10" placeholder="เซิร์ฟเวอร์เริ่มต้น" v-model="serverBegin"></bs-input>
                 <bs-input class="mr10" placeholder="เซิร์ฟเวอร์สุดท้าย" v-model="serverEnd"></bs-input>
-                <bs-button type="primary" @click="handleGetServer(cur_page,page_size,channel)">{{ words.button.search }}</bs-button>
+                <bs-button type="primary" @click="searchList">{{ words.button.search }}</bs-button>
                 <!-- <bs-button type="danger" v-if="isRefresh" @click="handleStopRefresh">停止刷新</bs-button>
                 <bs-button type="primary" v-else @click="handleRefresh">เริ่มรีเฟรช</bs-button> -->
                 <bs-button type="danger" @click="handleMaintainAllCancel" class="float-end">ยกเลิกการปรับปรุงทุกเซิร์ฟเวอร์</bs-button>
@@ -57,8 +57,8 @@
             <div class="pagination">
                 <bs-pagination 
                     @size-change="handleSizeChange"
-                    @current-change="handleCurrentChange"
-                    v-model:current-page="cur_page" 
+                    @current-change="goToPage"
+                    :current-page="cur_page"
                     layout="sizes, prev, pager, next, jumper" 
                     :total="total_size" 
                     :page-sizes="[10,20,50,100,200]"
@@ -78,11 +78,15 @@
 </template>
 
 <script>
+    import { pagedList } from '~/utils/paged-list'
     import { createAdminWords } from '~/utils/admin-state'
 import { BsMessage, BsMessageBox } from '~/utils/bootstrap-message'
 
     export default {
-        
+        mixins: [pagedList({
+            fields: ['channel', 'serverBegin', 'serverEnd'], required: ['channel'],
+            load: vm => vm.handleGetServer(vm.cur_page, vm.page_size, vm.channel)
+        })],
         setup () { return { words: createAdminWords() } },
         data () {
             return {
@@ -120,11 +124,9 @@ import { BsMessage, BsMessageBox } from '~/utils/bootstrap-message'
                 this.page_size = val;
                 this.handleGetServer(1,val,this.channel);
             },
-            handleCurrentChange (cur) {
-                this.handleGetServer(cur,this.page_size,this.channel);
-            },
             // 获取服务器信息
             handleGetServer (cur_page,page_size,channel) {
+                const request = ++this.listRequest
                 let params = {
                     page: cur_page,
                     pageSize: page_size,
@@ -137,11 +139,13 @@ import { BsMessage, BsMessageBox } from '~/utils/bootstrap-message'
                 } else {
                     this.$api.post('/api/servers/getServers', params)
                     .then(res => {
+                        if (request !== this.listRequest) return
                         if (res.data.result === 1) {
                             this.tableData = res.data.serverInfos;
                             this.total_size = res.data.ServerCount;
                         } else {
                             this.tableData = [];
+                            this.total_size = 0;
                             BsMessage.warning('ไม่มีข้อมูล');
                         }
                     }).catch(function (err) {

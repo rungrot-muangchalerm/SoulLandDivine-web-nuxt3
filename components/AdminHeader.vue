@@ -12,7 +12,7 @@ interface GameServer {
 }
 
 const servers = ref<GameServer[]>([])
-const selectedServer = useCookie('selectedServer', { default: () => '' })
+const selectedServer = useCookie('selectedServer')
 const passwordDialogVisible = ref(false)
 const form = reactive({ oldPsw: '', newPsw: '', againPsw: '' })
 function openPasswordDialog() {

@@ -731,11 +731,21 @@ export default defineEventHandler(async (event) => {
       filters.push('time BETWEEN ? AND ?')
       params.push(sqlValue(body.time[0]), sqlValue(body.time[1]))
     }
-    const [rows] = await getDatabase().execute(
-      `SELECT id, username, time, type, content, ip FROM operationlog WHERE ${filters.join(' AND ')} ORDER BY id DESC`,
-      params,
-    )
-    return rows
+    const where = filters.join(' AND ')
+    const sql = `SELECT id, username, time, type, content, ip FROM operationlog WHERE ${where} ORDER BY id DESC`
+    const db = getDatabase()
+    if (body.page === undefined) {
+      const [rows] = await db.execute(sql, params)
+      return rows
+    }
+    const page = Number(body.page)
+    if (!Number.isInteger(page) || page < 1 || page > 100000) {
+      throw createError({ statusCode: 400, statusMessage: 'Invalid page' })
+    }
+    const size = 10
+    const [counts] = await db.execute(`SELECT COUNT(*) AS total FROM operationlog WHERE ${where}`, params)
+    const [rows] = await db.query(sql + ' LIMIT ? OFFSET ?', [...params, size, (page - 1) * size])
+    return { rows, total: Number((counts as Array<{ total: number }>)[0]?.total ?? 0) }
   }
   if (route === 'users/logTotalCount') {
     const filters = ['1 = 1']

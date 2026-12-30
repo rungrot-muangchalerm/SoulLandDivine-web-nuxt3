@@ -27,7 +27,7 @@
                     <bs-option key="all" label="ทั้งหมด" value="all"></bs-option>
                     <bs-option v-for="item in words.operation.operationList" :key="item.index" :label="item.label" :value="item.index"></bs-option>
                 </bs-select>
-                <bs-button type="primary" @click="handleSearch">ค้นหา</bs-button>
+                <bs-button type="primary" @click="searchList">ค้นหา</bs-button>
             </div>
             <bs-table :data="tableData" border ref="multipleTable" class="w-100">
                 <bs-table-column prop="username" label="ชื่อผู้ใช้" align="center"></bs-table-column>
@@ -42,17 +42,21 @@
                 layout="prev, pager, next"
                 :total="totalCount"
                 :page-size="pageSize"
-                v-model:current-page="currentPage"
+                :current-page="currentPage" @current-change="goToPage"
              class="text-center"></bs-pagination>
         </div>
     </div>
 </template>
 
 <script>
+    import { pagedList } from '~/utils/paged-list'
     import { createAdminWords } from '~/utils/admin-state'
 import { BsMessage } from '~/utils/bootstrap-message'
     export default {
-        
+        mixins: [pagedList({
+            fields: ['username', 'selectedType'], required: ['username', 'selectedType'], range: 'time_data',
+            page: 'currentPage', size: 'pageSize', total: 'totalCount', load: vm => vm.handleSearch()
+        })],
         setup () { return { words: createAdminWords() } },
         data() {
             return {
@@ -60,7 +64,7 @@ import { BsMessage } from '~/utils/bootstrap-message'
                 allUsernames: null,
                 selectedType: '',
                 tableData: [],
-                time_data: '',
+                time_data: [],
                 totalCount:undefined,  //查询结果总条数
                 currentPage:1,
                 pageSize:10,
@@ -69,11 +73,6 @@ import { BsMessage } from '~/utils/bootstrap-message'
         mounted(){
             this.searchAllUsers()
         },
-        /* watch:{
-            currentPage(val){
-                this.handleSearch()
-            }
-        }, */
         methods: {
             // 获取所有用户名
             async searchAllUsers(){
@@ -85,6 +84,7 @@ import { BsMessage } from '~/utils/bootstrap-message'
             },
             // 查询操作日志
             handleSearch(){
+                const request = ++this.listRequest
                 if (this.username === "" || this.selectedType === "") {
                     BsMessage.error('กรุณากรอกเงื่อนไขการค้นหาให้ครบถ้วน')
                 } else {
@@ -92,12 +92,13 @@ import { BsMessage } from '~/utils/bootstrap-message'
                     var params = {
                         username: this.username,
                         time: this.time_data,
-                        type: this.selectedType
-                        // offset:this.pageSize*(this.currentPage-1),
-                        // limit:this.pageSize
+                        type: this.selectedType,
+                        page: this.currentPage
                     }
                     this.$api.post('/api/users/findLogs',params).then((res)=> {
-                        this.tableData = res.data;
+                        if (request !== this.listRequest) return
+                        this.tableData = res.data.rows;
+                        this.totalCount = res.data.total;
                         // 把英文的分类名称转成中文显示
                         this.tableData.forEach((resItem) => {
                             self.words.operation.operationList.forEach((storeItem) => {
@@ -106,26 +107,11 @@ import { BsMessage } from '~/utils/bootstrap-message'
                                 }
                             })
                         })
-                        // this.getTotalCount()
                     }).catch(function (err) {
                         console.log('fetch faild:'+err)
                     })
                 }
             },
-            getTotalCount(){
-                const self = this
-                var params = {
-                    username : this.username,
-                    time_data:this.time_data,
-                    category:this.selectedCategory
-                }
-                this.$api.post('/api/users/logTotalCount',params).then(function (response) {
-                    self.totalCount = response.data.totalCount
-
-                })
-            }
         }
     }
 </script>
-
-

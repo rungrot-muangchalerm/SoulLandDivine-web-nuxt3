@@ -28,7 +28,7 @@
                         :value="item.value">
                     </bs-option>
                 </bs-select>
-                <bs-button type="primary" @click="handleSearch(cur_page,page_size)">ค้นหา</bs-button>
+                <bs-button type="primary" @click="searchList">ค้นหา</bs-button>
             </div>
             <bs-table :data="tableData" border ref="multipleTable" class="w-100">
                 <bs-table-column prop="uid" label="uid" align="center"></bs-table-column>
@@ -45,7 +45,7 @@
                 <bs-table-column prop="gold" label="ทอง" align="center"></bs-table-column>
             </bs-table>
             <div class="pagination">
-                <bs-pagination @current-change="handleCurrentChange" layout="prev, pager, next" :total="total_size" :page-size="page_size">
+                <bs-pagination :current-page="cur_page" @current-change="goToPage" layout="prev, pager, next" :total="total_size" :page-size="page_size">
                 </bs-pagination>
             </div>
         </div>
@@ -53,17 +53,21 @@
 </template>
 
 <script>
+    import { pagedList } from '~/utils/paged-list'
     import { createAdminWords } from '~/utils/admin-state'
     import { getCookie, setCookie } from '~/utils/cookies'
 import { BsMessage } from '~/utils/bootstrap-message'
 
     export default {
-        
-        setup () { return { words: createAdminWords(), selectedServer: useCookie('selectedServer', { default: () => '' }) } },
+        mixins: [pagedList({
+            server: 'selectedServer', fields: ['uid', 'selected_type'], required: ['uid', 'selected_time', 'selected_type'],
+            range: 'selected_time', dateOnly: true, load: vm => vm.handleSearch(vm.cur_page, vm.page_size)
+        })],
+        setup () { return { words: createAdminWords(), selectedServer: useCookie('selectedServer') } },
         data () {
             return {
                 uid: '',
-                selected_time: '',
+                selected_time: [],
                 selected_type: '',
                 typelist: [{
                     value: 'login',
@@ -80,12 +84,8 @@ import { BsMessage } from '~/utils/bootstrap-message'
             }
         },
         methods: {
-            // 分页导航
-            handleCurrentChange(val) {
-                this.handleSearch(val,this.page_size);
-            },
-            // 查询登入、登出信息
             handleSearch (cur_page,page_size) {
+                const request = ++this.listRequest
                 if (!this.selectedServer || this.uid==="" || this.selected_time==="" || this.selected_type==="") {
                     BsMessage.error('กรุณากรอกเงื่อนไขการค้นหาให้ครบถ้วน');
                 } else {
@@ -100,6 +100,7 @@ import { BsMessage } from '~/utils/bootstrap-message'
                     }
                     this.$api.post('/api/log/searchLoginOrLogOut', params)
                     .then(res => {
+                        if (request !== this.listRequest) return
                         if (res.data.result === 1) {
                             for (let i = 0; i < res.data.list.length; i++) {
                                 if (res.data.list[i].isLogin === true) {
@@ -112,6 +113,7 @@ import { BsMessage } from '~/utils/bootstrap-message'
                             this.total_size = res.data.count;
                         } else {
                             this.tableData = [];
+                            this.total_size = 0;
                             BsMessage.warning('ไม่พบข้อมูล');
                         }
                     }).catch(function (err) {

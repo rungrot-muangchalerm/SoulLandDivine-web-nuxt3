@@ -34,7 +34,7 @@
                     active-text="เก่าไปใหม่"
                     inactive-text="ใหม่ไปเก่า">
                 </bs-switch>
-                <bs-button type="primary" @click="handleSearch(cur_page,page_size)">ค้นหา</bs-button>
+                <bs-button type="primary" @click="searchList">ค้นหา</bs-button>
             </div>
             <bs-table :data="tableData" border ref="multipleTable" class="w-100">
                 <bs-table-column prop="uid" label="uid" align="center"></bs-table-column>
@@ -49,7 +49,7 @@
                 <bs-table-column prop="extraParam" label="พารามิเตอร์เพิ่มเติม" align="center"></bs-table-column>
             </bs-table>
             <div class="pagination">
-                <bs-pagination @current-change="handleCurrentChange" layout="prev, pager, next" :total="total_size" :page-size="page_size">
+                <bs-pagination :current-page="cur_page" @current-change="goToPage" layout="prev, pager, next" :total="total_size" :page-size="page_size">
                 </bs-pagination>
             </div>
         </div>
@@ -57,18 +57,22 @@
 </template>
 
 <script>
+    import { pagedList } from '~/utils/paged-list'
     import { createAdminWords } from '~/utils/admin-state'
     import { getCookie, setCookie } from '~/utils/cookies'
 import { BsMessage } from '~/utils/bootstrap-message'
 
     export default {
-        
-        setup () { return { words: createAdminWords(), selectedServer: useCookie('selectedServer', { default: () => '' }) } },
+        mixins: [pagedList({
+            server: 'selectedServer', fields: ['uid', 'itemId', 'selected_obtain', 'order'], required: ['uid', 'selected_time', 'selected_obtain'],
+            range: 'selected_time', load: vm => vm.handleSearch(vm.cur_page, vm.page_size)
+        })],
+        setup () { return { words: createAdminWords(), selectedServer: useCookie('selectedServer') } },
         data () {
             return {
                 uid: '',
                 itemId: '',
-                selected_time: '',
+                selected_time: [],
                 selected_obtain: '',
                 order: true,
                 cur_page: 1,
@@ -78,11 +82,8 @@ import { BsMessage } from '~/utils/bootstrap-message'
             }
         },
         methods: {
-            // 分页导航
-            handleCurrentChange(val) {
-                this.handleSearch(val,this.page_size);
-            },
             handleSearch (cur_page,page_size) {
+                const request = ++this.listRequest
                 if (!this.selectedServer || this.uid === "" || this.selected_time === "" || this.selected_obtain ==="") {
                     BsMessage.error('กรุณากรอกเงื่อนไขการค้นหาให้ครบถ้วน');
                 } else {
@@ -99,11 +100,13 @@ import { BsMessage } from '~/utils/bootstrap-message'
                     }
                     this.$api.post('/api/log/searchCurrencyProduce', params)
                     .then(res => {
+                        if (request !== this.listRequest) return
                         if (res.data.result === 1) {
                             this.tableData = res.data.list;
                             this.total_size = res.data.count;
                         } else {
                             this.tableData = [];
+                            this.total_size = 0;
                             BsMessage.warning('ไม่พบข้อมูล');
                         }
                     }).catch(function (err) {

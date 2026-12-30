@@ -424,6 +424,7 @@ const BsDatePicker = defineComponent({
       return inputType.value === 'datetime-local' ? text.replace(' ', 'T').slice(0, 16) : text.slice(0, 10)
     }
     const fromInputValue = (value: string) => {
+      if (!value) return ''
       return inputType.value === 'datetime-local' && props.valueFormat?.includes('HH')
         ? value.replace('T', ' ') + ':00'
         : value

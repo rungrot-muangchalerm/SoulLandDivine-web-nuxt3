@@ -22,7 +22,7 @@
                 ></bs-date-picker>
                 <bs-input class="uid mr10" placeholder="กรอกหมายเลขคำสั่งซื้อ" v-model="orderId"></bs-input>
                 <bs-input class="uid mr10" placeholder="กรอกข้อมูลคำสั่งซื้อ" v-model="orderInfo"></bs-input>
-                <bs-button type="primary" @click="handleSearch(cur_page,page_size)">ค้นหา</bs-button>
+                <bs-button type="primary" @click="searchList">ค้นหา</bs-button>
             </div>
             <bs-table :data="tableData" border ref="multipleTable" class="w-100">
                 <bs-table-column prop="orderId" label="หมายเลขคำสั่งซื้อ" align="center"></bs-table-column>
@@ -36,7 +36,7 @@
                 <bs-table-column prop="rechargeWay" label="วิธีเติมเงิน" align="center"></bs-table-column>
             </bs-table>
             <div class="pagination">
-                <bs-pagination @current-change="handleCurrentChange" layout="prev, pager, next" :total="total_size" :page-size="page_size">
+                <bs-pagination :current-page="cur_page" @current-change="goToPage" layout="prev, pager, next" :total="total_size" :page-size="page_size">
                 </bs-pagination>
             </div>
         </div>
@@ -44,17 +44,21 @@
 </template>
 
 <script>
+    import { pagedList } from '~/utils/paged-list'
     import { createAdminWords } from '~/utils/admin-state'
     import { getCookie, setCookie } from '~/utils/cookies'
 import { BsMessage } from '~/utils/bootstrap-message'
 
     export default {
-        
-        setup () { return { words: createAdminWords(), selectedServer: useCookie('selectedServer', { default: () => '' }) } },
+        mixins: [pagedList({
+            server: 'selectedServer', fields: ['uid', 'orderId', 'orderInfo'], required: ['uid', 'selected_time'],
+            range: 'selected_time', dateOnly: true, load: vm => vm.handleSearch(vm.cur_page, vm.page_size)
+        })],
+        setup () { return { words: createAdminWords(), selectedServer: useCookie('selectedServer') } },
         data () {
             return {
                 uid: '',
-                selected_time: '',
+                selected_time: [],
                 orderId: '',
                 orderInfo: '',
                 cur_page: 1,
@@ -65,12 +69,8 @@ import { BsMessage } from '~/utils/bootstrap-message'
             }
         },
         methods: {
-            // 分页导航
-            handleCurrentChange(val) {
-                this.handleSearch(val,this.page_size);
-            },
-            // 查询充值信息
             handleSearch (page,page_size) {
+                const request = ++this.listRequest
                 if (!this.selectedServer || this.uid ==="" || this.selected_time ==="") {
                     BsMessage.error('กรุณากรอกเงื่อนไขการค้นหาให้ครบถ้วน');
                 } else {
@@ -86,11 +86,13 @@ import { BsMessage } from '~/utils/bootstrap-message'
                     }
                     this.$api.post('/api/log/searchPay', params)
                     .then(res => {
+                        if (request !== this.listRequest) return
                         if (res.data.result === 1) {
                             this.tableData = res.data.orderList;
                             this.total_size = res.data.dataCount;
                         } else {
                             this.tableData = [];
+                            this.total_size = 0;
                             BsMessage.warning('ไม่พบข้อมูล');
                         }
                     }).catch(function (err) {

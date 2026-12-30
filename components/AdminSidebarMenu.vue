@@ -64,7 +64,7 @@ const visibleMenu = computed<MenuEntry[]>(() => {
 const route = useRoute()
 const openGroups = ref<Record<string, boolean>>({})
 
-const menuPath = computed(() => route.path.replace(/^\/code-cards\/archive\/\d+\/?$/, '/code-cards/archive'))
+const menuPath = computed(() => route.path.replace(/\/\d+\/?$/, ''))
 watch(menuPath, (path: string) => {
   for (const item of visibleMenu.value) {
     if (item.children?.some((child: { title: string; path: string }) => child.path === path)) {
@@ -116,7 +116,7 @@ async function selectRoute(path: string) {
       <button
         v-if="item.path"
         class="nav-link text-start text-wrap"
-        :class="{ active: route.path === item.path }"
+        :class="{ active: menuPath === item.path }"
         type="button"
         :data-bs-dismiss="mobile ? 'offcanvas' : undefined"
         @click="selectRoute(item.path)"

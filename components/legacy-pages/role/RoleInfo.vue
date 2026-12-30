@@ -111,7 +111,7 @@
                 :page-size="pageSize"
                 :total="total"
                 layout="prev, pager, next, total"
-                @current-change="handlePageChange"
+                @current-change="goToPage"
             ></bs-pagination>
         </div>
         <!-- 提示框 -->
@@ -135,15 +135,18 @@
 </template>
 
 <script>
+    import { pagedList } from '~/utils/paged-list'
     import { createAdminWords } from '~/utils/admin-state'
 import { BsMessage } from '~/utils/bootstrap-message'
 
     export default {
-        
+        mixins: [pagedList({
+            server: 'selectedServer', page: 'page', total: 'total', size: 'pageSize', load: vm => vm.loadPlayers()
+        })],
         setup () {
             return {
                 words: createAdminWords(),
-                selectedServer: useCookie('selectedServer', { default: () => '' })
+                selectedServer: useCookie('selectedServer')
             }
         },
         data () {
@@ -165,20 +168,7 @@ import { BsMessage } from '~/utils/bootstrap-message'
                 reason:undefined   //禁言/冻结原因
             }
         },
-        watch: {
-            selectedServer: {
-                immediate: true,
-                handler () {
-                    this.page = 1;
-                    this.loadPlayers();
-                }
-            }
-        },
         methods: {
-            handlePageChange (page) {
-                this.page = page;
-                this.loadPlayers();
-            },
             loadPlayers () {
                 const requestId = ++this.playerRequestId;
                 if (!this.selectedServer) {

@@ -61,22 +61,25 @@
                 :page-size="pageSize"
                 :total="total"
                 layout="prev, pager, next, total"
-                @current-change="handlePageChange"
+                @current-change="goToPage"
             ></bs-pagination>
         </div>
     </div>
 </template>
 
 <script>
+    import { pagedList } from '~/utils/paged-list'
     import { createAdminWords } from '~/utils/admin-state'
 import { BsMessage } from '~/utils/bootstrap-message'
 
     export default {
-        
+        mixins: [pagedList({
+            server: 'opt_server', page: 'page', total: 'total', size: 'pageSize', load: vm => vm.loadInventory()
+        })],
         setup () {
             return {
                 words: createAdminWords(),
-                opt_server: useCookie('selectedServer', { default: () => '' })
+                opt_server: useCookie('selectedServer')
             }
         },
         data () {
@@ -90,22 +93,7 @@ import { BsMessage } from '~/utils/bootstrap-message'
                 inventoryRequestId: 0
             }
         },
-        watch: {
-            opt_server: {
-                immediate: true,
-                handler () {
-                    this.page = 1;
-                    this.opt_params = [];
-                    this.inventoryRequestId++;
-                    this.loadInventory();
-                }
-            }
-        },
         methods: {
-            handlePageChange (page) {
-                this.page = page;
-                this.loadInventory();
-            },
             loadInventory () {
                 const requestId = ++this.inventoryRequestId;
                 if (!this.opt_server) {
@@ -164,7 +152,7 @@ import { BsMessage } from '~/utils/bootstrap-message'
                         this.tableData = this.tableData.filter(item => item.selectionKey !== row.selectionKey);
                         this.total = Math.max(0, this.total - 1);
                         if (!this.tableData.length && this.page > 1) {
-                            this.page -= 1;
+                            return this.goToPage(this.page - 1, true);
                         }
                         this.loadInventory();
                     }
