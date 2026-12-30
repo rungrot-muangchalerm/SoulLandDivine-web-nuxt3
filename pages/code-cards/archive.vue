@@ -1,20 +1,35 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import type { CardDefinition } from '~/utils/code-card'
-import { ARCHIVE_PAGE_SIZE } from '~/utils/code-card-archive'
+import { ARCHIVE_PAGE_SIZE, normalizeArchivePage } from '~/utils/code-card-archive'
+
+definePageMeta({
+  path: '/code-cards/archive/:id?',
+  key: route => route.path,
+})
 
 type Asset = { id: string; name: string; iconUrl: string; portraitUrl?: string; backgroundUrl?: string; frameUrl?: string; star?: number; elementIds?: string[] }
 type Catalog = { heroes: Asset[]; weapons: Asset[]; equipment: Asset[]; rings: Asset[]; ringElements?: Asset[]; ringFrames?: Array<{ minYear: number; maxYear: number; frameUrl: string }> }
 type Issued = { id: string; code: string; status: string; definition: CardDefinition; previewDefinition?: CardDefinition; redeemedUid?: number; redeemedAt?: string }
 type ArchivePage = { page: number; total: number; cards: Issued[] }
 
+const route = useRoute()
+const currentPage = normalizeArchivePage(route.params.id)
+function pageUrl(page: number) {
+  return '/code-cards/archive/' + page
+}
+
 const { data: catalog, error: catalogError } = await useFetch<Catalog>('/api/code-cards/catalog')
-const currentPage = ref(1)
 const { data: archive, status, error: archiveError, refresh: reloadArchive } = await useFetch<ArchivePage>('/api/code-cards/archive', {
   query: { page: currentPage },
 })
 const PAGE_SIZE = ARCHIVE_PAGE_SIZE
 const pageCount = computed(() => Math.max(1, Math.ceil((archive.value?.total ?? 0) / PAGE_SIZE)))
+if (route.params.id && String(currentPage) !== route.params.id) {
+  await navigateTo(pageUrl(1), { replace: true })
+} else if (archive.value && currentPage > pageCount.value) {
+  await navigateTo(pageUrl(pageCount.value), { replace: true })
+}
 const visibleCards = computed(() => archive.value?.cards ?? [])
 const busy = computed(() => status.value === 'pending')
 const failure = computed(() => archiveError.value?.data?.statusMessage || archiveError.value?.message || '')
@@ -25,7 +40,7 @@ function exportCsv() {
   const rows = [['code','status','redeemed_uid','redeemed_at'], ...visibleCards.value.map(c => [c.code,c.status,c.redeemedUid,c.redeemedAt])]
   const blob = new Blob(['\uFEFF' + rows.map(r => r.map(quote).join(',')).join('\r\n')], { type:'text/csv;charset=utf-8' })
   const url=URL.createObjectURL(blob)
-  const a=document.createElement('a'); a.href=url; a.download='code-cards-page-'+currentPage.value+'.csv'; a.click()
+  const a=document.createElement('a'); a.href=url; a.download='code-cards-page-'+currentPage+'.csv'; a.click()
   setTimeout(() => URL.revokeObjectURL(url), 0)
 }
 </script>
@@ -45,9 +60,11 @@ function exportCsv() {
     </div>
     <p v-else-if="!busy && !failure && !archive?.total" class="empty-state">ยังไม่มีบัตรที่เจนไว้</p>
     <nav v-if="pageCount > 1" class="gallery-pagination" aria-label="หน้าคลังบัตร">
-      <button type="button" class="btn btn-outline-light btn-sm" :disabled="busy || currentPage <= 1" @click="currentPage--">ก่อนหน้า</button>
+      <NuxtLink v-if="!busy && currentPage > 1" class="btn btn-outline-light btn-sm" :to="pageUrl(currentPage - 1)">ก่อนหน้า</NuxtLink>
+      <button v-else type="button" class="btn btn-outline-light btn-sm" disabled>ก่อนหน้า</button>
       <span>หน้า {{ currentPage }} / {{ pageCount }}</span>
-      <button type="button" class="btn btn-outline-light btn-sm" :disabled="busy || currentPage >= pageCount" @click="currentPage++">ถัดไป</button>
+      <NuxtLink v-if="!busy && currentPage < pageCount" class="btn btn-outline-light btn-sm" :to="pageUrl(currentPage + 1)">ถัดไป</NuxtLink>
+      <button v-else type="button" class="btn btn-outline-light btn-sm" disabled>ถัดไป</button>
     </nav>
   </div>
 </template>

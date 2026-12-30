@@ -17,8 +17,11 @@ test('archive controls remain usable on small phones without expanding the page'
   assert.match(page, /\.issued-actions\s*\{[^}]*flex-wrap:\s*wrap/s)
   assert.match(page, /\.gallery-pagination\s*\{[^}]*min-width:\s*0/s)
   assert.match(page, /@media\s*\(max-width:\s*480px\)/)
-  assert.match(page, /:disabled="busy \|\| currentPage <= 1"/)
-  assert.match(page, /:disabled="busy \|\| currentPage >= pageCount"/)
+  assert.ok(page.includes('v-if="!busy && currentPage > 1"'))
+  assert.ok(page.includes('v-if="!busy && currentPage < pageCount"'))
+  for (const label of ['ก่อนหน้า', 'ถัดไป']) {
+    assert.match(page, new RegExp('<button v-else [^>]*disabled>' + label + '</button>'))
+  }
 })
 
 test('individual cards keep code, name, badge and download controls readable', () => {

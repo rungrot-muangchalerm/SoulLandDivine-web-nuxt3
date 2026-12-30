@@ -10,8 +10,11 @@ test('archive loads cards from all batches without a batch selector', () => {
   assert.doesNotMatch(archive, /เลือกชุดบัตร/)
   assert.match(archive, /<CodeCardArchiveItem/)
   assert.match(archive, /v-for="card in visibleCards"/)
-  assert.match(archive, /currentPage\+\+/)
-  assert.match(archive, /currentPage--/)
+  assert.ok(archive.includes("path: '/code-cards/archive/:id?'"))
+  assert.match(archive, /normalizeArchivePage\(route.params.id\)/)
+  assert.match(archive, /query: \{ page: currentPage \}/)
+  assert.ok(archive.includes(':to="pageUrl(currentPage + 1)"'))
+  assert.ok(archive.includes(':to="pageUrl(currentPage - 1)"'))
 })
 
 test('archive endpoint checks admin and uses bounded server pagination over ALL cards', () => {
