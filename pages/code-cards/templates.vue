@@ -24,6 +24,10 @@ const message = ref('')
 const failure = ref('')
 const search = ref('')
 const affixText = ref(draft.value.boneAffixes.join('\n'))
+const affixCollator = new Intl.Collator('th', { numeric: true })
+const sortedBoneAffixes = computed(() =>
+  [...(catalog.value?.boneAffixes ?? [])].sort((a, b) => affixCollator.compare(a.name, b.name))
+)
 const autoSaveStatus = ref('')
 const lastSavedTemplate = ref<{ id: string; json: string } | null>(null)
 const definitionJson = computed(() => JSON.stringify(previewCard.value))
@@ -194,7 +198,7 @@ const slots = ['อาวุธลับ', 'สร้อย', 'แหวน', '�
         <label>ตัวละคร 1 ตัว<select v-model="draft.heroId" class="form-select" @change="selectedCodeId = ''"><option value="">เลือกตัวละคร</option><option v-for="x in ssrHeroOptions" :key="x.id" :value="x.id">{{ heroOptionLabel(x) }}</option></select></label><p v-if="selectedHero && !selectedHero.job" role="alert" class="config-note">ยังไม่พบประเภทอาชีพ (Job) ที่ยืนยันได้ของตัวละครนี้ จึงไม่แสดงอุปกรณ์ที่สวมใส่ได้ เพื่อป้องกันการจัดบัตรผิดประเภท</p>
         <div class="two-cols"><label>พรสวรรค์<select v-model="draft.talent" class="form-select" @change="selectedCodeId = ''"><option value="">เลือกพรสวรรค์</option><option v-for="(name, key) in CARD_TALENTS" :key="key" :value="key">{{ name }}</option></select></label><label>แต้ม<input  :value="draft.talentValue || ''" type="number" @input="draft.talentValue = Number(($event.target as HTMLInputElement).value); selectedCodeId = ''" min="0" max="35" class="form-control"></label></div>
         <details open><summary>อาวุธลับและอุปกรณ์ · 5 ชิ้น</summary><div v-for="(slot, i) in draft.equipment" :key="i" class="slot-editor"><label>{{ slots[i] }}<select v-model="slot.id" class="form-select" @change="selectedCodeId = ''"><option value="">เลือก{{ slots[i] }}</option><option v-for="x in equipmentOptions(i)" :key="x.id" :value="x.id">{{ x.name }}</option></select></label><p v-if="i > 0 && slot.id" class="config-note">ดาวตามรหัสอุปกรณ์: {{ catalog.equipment.find(x => x.id === slot.id)?.star ?? 0 }} ดาว</p><label>ระดับเสริมบนบัตร<input  :value="slot.level || ''" type="number" @input="slot.level = Number(($event.target as HTMLInputElement).value); selectedCodeId = ''" min="0" max="100" class="form-control"></label></div></details>
-        <details><summary>ออฟกระดูก</summary><label>เพิ่มจากข้อมูลเกม<select class="form-select" @change="affixText += (affixText ? '\n' : '') + ($event.target as HTMLSelectElement).value; selectedCodeId = ''"><option value="">เลือกออฟ</option><option v-for="x in catalog.boneAffixes" :key="x.id" :value="x.effect || x.name">{{ x.name }}</option></select></label><label>ข้อความบนบัตร (สูงสุด 6 บรรทัด)<textarea v-model="affixText" rows="8" maxlength="1200" class="form-control bone-affix-notes" @input="selectedCodeId = ''" /></label></details>
+        <details><summary>ออฟกระดูก</summary><label>เพิ่มจากข้อมูลเกม<select class="form-select" @change="affixText += (affixText ? '\n' : '') + ($event.target as HTMLSelectElement).value; selectedCodeId = ''"><option value="">เลือกออฟ</option><option v-for="x in sortedBoneAffixes" :key="x.id" :value="x.effect || x.name">{{ x.name }}</option></select></label><label>ข้อความบนบัตร (สูงสุด 6 บรรทัด)<textarea v-model="affixText" rows="8" maxlength="1200" class="form-control bone-affix-notes" @input="selectedCodeId = ''" /></label></details>
         <details open><summary>วงแหวนวิญญาณ · 10 วง</summary>
           <div v-for="(ring, i) in draft.rings" :key="i" class="ring-entry">
             <div class="ring-editor">
