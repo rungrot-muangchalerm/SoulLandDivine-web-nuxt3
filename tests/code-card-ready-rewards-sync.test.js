@@ -16,8 +16,10 @@ test('saving templates updates ready codes rewards atomically and leaves used co
   assert.match(service, /WHERE b\.template_id=\? AND c\.status='ready'/)
   assert.match(service, /buildCardRewards\(definition\)/)
 })
-test('archive shows what each code actually delivers, even for redeemed codes', () => {
+test('only redeemed artwork follows the current template, with a fallback for missing templates', () => {
   const route = read('server/api/code-cards/archive.get.ts')
-  assert.doesNotMatch(route, /previewDefinition: x\.template_definition_json/)
-  assert.match(route, /previewDefinition: JSON\.parse\(x\.snapshot_json\)/)
+  assert.match(route, /LEFT JOIN character_card_templates t ON t\.id=b\.template_id/)
+  assert.match(route, /CASE WHEN c\.status='used' THEN t\.definition_json END AS preview_json/)
+  assert.match(route, /definition: JSON\.parse\(x\.snapshot_json\)/)
+  assert.match(route, /previewDefinition: JSON\.parse\(x\.preview_json \?\? x\.snapshot_json\)/)
 })

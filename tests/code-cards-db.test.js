@@ -102,6 +102,9 @@ test('real DB issuance is idempotent, plaintext CVE and immutable after editing 
     const [first] = await pool.execute(sql, [2, 0])
     const [last] = await pool.execute(sql, [2, 2])
     assert.deepEqual(first.map(x => [x.code_text.slice(0, 4), x.status]), [['CVE-', 'ready'], ['CVE-', 'used']])
+    assert.equal(first[0].preview_json, null)
+    assert.equal(JSON.parse(first[1].preview_json).rings[0].id, replacementRing)
+    assert.equal(first[1].snapshot_json, oldCodes[0].snapshot_json)
     assert.deepEqual(last.map(x => x.code_text), [null, 'SLC-test'])
   } finally {
     if (pool) await pool.end()

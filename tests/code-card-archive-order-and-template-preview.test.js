@@ -12,7 +12,7 @@ test('archive paginates with CVE before legacy cards, then unused before used ac
 test('archive returns actual reward snapshot after synchronizing ready codes', () => {
   const endpoint = source('server/api/code-cards/archive.get.ts')
   assert.match(endpoint, /definition: JSON\.parse\(x\.snapshot_json\)/)
-  assert.match(endpoint, /previewDefinition: JSON\.parse\(x\.snapshot_json\)/)
+  assert.match(endpoint, /previewDefinition: JSON\.parse\(x\.preview_json \?\? x\.snapshot_json\)/)
   const item = source('components/CodeCardArchiveItem.vue')
   assert.match(item, /:definition="card\.previewDefinition \?\? card\.definition"/)
   assert.match(item, /card\.previewDefinition\?\.name \?\? card\.definition\.name/)
@@ -21,5 +21,5 @@ test('archive returns actual reward snapshot after synchronizing ready codes', (
 test('archive explains live unredeemed rewards and historical redeemed records', () => {
   const page = source('pages/code-cards/archive.vue')
   assert.match(page, /บัตรพร้อมใช้จะอัปเดตภาพและรางวัลตามแม่แบบล่าสุด/)
-  assert.match(page, /บัตรที่ใช้แล้วเก็บประวัติเดิม/)
+  assert.match(page, /บัตรที่ใช้แล้วแสดงภาพและดาวน์โหลด PNG ตามแม่แบบล่าสุด/)
 })
