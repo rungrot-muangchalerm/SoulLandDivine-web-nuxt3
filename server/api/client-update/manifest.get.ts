@@ -19,7 +19,7 @@ export default defineEventHandler(async (event) => {
   setHeader(event, 'cache-control', 'no-store')
   return {
     ...manifest,
-    latestVersion: await latestPlayableVersion(getClientUpdateDirectory(event), manifest.version),
+    latestVersion: await latestPlayableVersion(getClientUpdateDirectory(event), platform, manifest.version),
     downloadPath: `/api/client-update/download/${platform}`,
   }
 })
