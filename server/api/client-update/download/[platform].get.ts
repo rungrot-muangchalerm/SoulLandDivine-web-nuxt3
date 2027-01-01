@@ -30,6 +30,10 @@ export default defineEventHandler(async (event) => {
     }
     setHeader(event, 'content-type', platform === 'android' ? 'application/vnd.android.package-archive' : 'application/octet-stream')
     setHeader(event, 'content-disposition', `attachment; filename="${getClientUpdateFileName(platform)}"`)
+    if (process.env.SLD_NGINX_SENDFILE === '1' && event.node.req.headers['x-sld-sendfile'] === '1') {
+      setHeader(event, 'X-Accel-Redirect', `/_sld/download/${platform}/${getClientUpdateFileName(platform)}`)
+      return ''
+    }
     await sendClientFile(event.node.req, event.node.res, file, info.size, manifest.sha256, platform)
   } finally {
     await file.close()

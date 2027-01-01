@@ -1,4 +1,5 @@
-// Production Nuxt 3 process for Windows hosts with Node.js >= 20.6.
+// Linux production runs behind the local Nginx listener. Windows stays standalone.
+const nginx = process.platform === "linux"
 // Credentials remain in the deployment's local .env, outside Git.
 module.exports = {
   apps: [{
@@ -17,8 +18,9 @@ module.exports = {
     max_memory_restart: '512M',
     env: {
       NODE_ENV: 'production',
-      NITRO_HOST: '0.0.0.0',
-      NITRO_PORT: '8081',
+      NITRO_HOST: nginx ? '127.0.0.1' : '0.0.0.0',
+      NITRO_PORT: nginx ? '18081' : '8081',
+      SLD_NGINX_SENDFILE: nginx ? '1' : '0',
     },
   }],
 };

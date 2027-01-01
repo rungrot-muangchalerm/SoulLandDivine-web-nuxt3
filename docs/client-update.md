@@ -69,3 +69,25 @@ requires no admin login. Manifest publishing and status are restricted to admini
 Automatic package downloads and installation are available only in client builds that include
 the updater. Older installed clients continue to use their existing update behavior and need
 one manually installed client update before they can use this flow.
+
+## VPS 105 download routing
+
+Cloudflare Tunnel connects to localhost:8081. Nginx proxies HTTP and WebSocket
+traffic to Nuxt on 127.0.0.1:18081. On Linux use ecosystem.config.cjs with
+PM2 and set CLIENT_UPDATE_DIR=/home/website/client-updates in the local .env.
+After verifying the Git checkout and running npm run build, back up the active
+configuration and deploy with the following commands.
+
+```sh
+install -m 644 scripts/soulland-nginx.conf /etc/nginx/conf.d/soulland.conf
+nginx -t
+pm2 startOrRestart ecosystem.config.cjs --update-env
+systemctl reload nginx
+pm2 save
+```
+
+Keep the tunnel on 8081. Nuxt validates the manifest and selects the asset
+before issuing an internal redirect. Only installers share the limit of four
+connections per address and 4 MiB/s per connection. Verify 206 responses
+with X-SLD-Delivery: nginx, both manifests, Lua catalogs, and /live/online.
+The private /_sld/ routes must return 404 to external requests.
