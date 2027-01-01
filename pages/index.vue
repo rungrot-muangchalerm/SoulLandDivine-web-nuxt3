@@ -73,12 +73,48 @@ const { data: releases, pending, refresh } = await useAsyncData('public-client-d
 function refreshOnFocus() {
   if (document.visibilityState === 'visible') void refresh()
 }
+const online = ref<number | null>(null)
+let socket: WebSocket | undefined
+let retry: ReturnType<typeof setTimeout> | undefined
+let timeout: ReturnType<typeof setTimeout> | undefined
+let delay = 1000
+
+function connectOnline() {
+  const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
+  const ws = socket = new WebSocket(`${protocol}//${location.host}/live/online`)
+  const watch = () => {
+    clearTimeout(timeout)
+    timeout = setTimeout(() => ws.close(), 15000)
+  }
+  watch()
+  ws.onmessage = ({ data }) => {
+    if (socket !== ws) return
+    const count = JSON.parse(data).online
+    online.value = Number.isSafeInteger(count) && count >= 0 ? count : null
+    delay = 1000
+    watch()
+  }
+  ws.onclose = () => {
+    if (socket !== ws) return
+    clearTimeout(timeout)
+    online.value = null
+    retry = setTimeout(connectOnline, delay + Math.random() * 500)
+    delay = Math.min(delay * 2, 30000)
+  }
+}
+
 let releaseTimer: ReturnType<typeof setInterval>
 onMounted(() => {
+  connectOnline()
   document.addEventListener('visibilitychange', refreshOnFocus)
   releaseTimer = setInterval(refreshOnFocus, 60000)
 })
 onUnmounted(() => {
+  clearTimeout(retry)
+  clearTimeout(timeout)
+  const ws = socket
+  socket = undefined
+  ws?.close()
   document.removeEventListener('visibilitychange', refreshOnFocus)
   clearInterval(releaseTimer)
 })
@@ -109,7 +145,10 @@ onUnmounted(() => {
         </div>
         <div class="landing-layout">
           <div class="hero-content">
-            <span class="eyebrow"><span class="eyebrow-dot"></span> ENTER THE WORLD</span>
+            <span class="eyebrow online-count" role="status" :class="{ pending: online === null }">
+              <span class="eyebrow-dot"></span>
+              {{ online === null ? 'กำลังเชื่อมต่อเซิร์ฟเวอร์' : 'ผู้เล่นออนไลน์ ' + online.toLocaleString('th-TH') + ' คน' }}
+            </span>
             <h1>การผจญภัยครั้งใหม่<br><span>เริ่มต้นที่นี่</span></h1>
             <p>ดาวน์โหลด SoulLand Divine แล้วออกเดินทางไปพร้อมกับเหล่าวิญญาจารย์</p>
           </div>
@@ -301,6 +340,9 @@ onUnmounted(() => {
   letter-spacing: 0.2em;
 }
 .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+.online-count { font-size: 15px; letter-spacing: normal; font-variant-numeric: tabular-nums; }
+.online-count.pending { color: #a6b4c8; }
+.online-count.pending .eyebrow-dot { background: currentColor; box-shadow: none; }
 .landing-section h1 {
   margin: 18px 0 14px;
   font-size: clamp(38px, 6vw, 68px);

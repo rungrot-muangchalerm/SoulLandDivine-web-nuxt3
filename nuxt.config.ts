@@ -1,5 +1,6 @@
 export default defineNuxtConfig({
   compatibilityDate: '2025-03-01',
+  nitro: { experimental: { websocket: true } },
   devServer: { host: '127.0.0.1', port: 8081 },
   vite: {
     server: {
