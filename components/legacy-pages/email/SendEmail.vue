@@ -422,7 +422,7 @@ const DEFAULT_EMAIL_CONTENT = 'ขออภัยในความไม่ส�
                     { value: '6', label: 'คุณภาพ 6 (ทอง)' },
                     { value: '7', label: 'คุณภาพ 7 (ตำนาน)' },
                     { value: '8', label: 'คุณภาพ 8 (มหากาพย์)' },
-                    { value: '9', label: 'คุณภาพ 9 (มายา)' }
+                    { value: '9', label: 'คุณภาพ 9 (เทพนิยาย)' }
                 ],
                 manualReward: {
                     quantity: '1',
