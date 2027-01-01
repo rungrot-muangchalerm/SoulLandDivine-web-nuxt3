@@ -1,0 +1,9 @@
+[Unit]
+Description=Shared CPU and memory budget for SoulLand web delivery
+
+[Slice]
+CPUQuota=100%
+CPUQuotaPeriodSec=50ms
+MemoryAccounting=yes
+MemoryMax=1G
+MemorySwapMax=0

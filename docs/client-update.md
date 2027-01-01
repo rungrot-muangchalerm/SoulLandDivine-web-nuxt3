@@ -91,3 +91,43 @@ before issuing an internal redirect. Only installers share the limit of four
 connections per address and 4 MiB/s per connection. Verify 206 responses
 with X-SLD-Delivery: nginx, both manifests, Lua catalogs, and /live/online.
 The private /_sld/ routes must return 404 to external requests.
+
+### Shared service limits on VPS 105
+
+Nginx, the root PM2 daemon (including Nuxt), and cloudflared share one CPU
+core of runtime per quota period and 1 GiB of memory, with no swap. This
+includes every site served by these units and any future root PM2 apps.
+Keep the game processes and build jobs outside this slice.
+
+Install as root on a cgroup v2 host after verifying the checkout. Confirm
+that PM2 manages only the intended web apps and save its current process list.
+Back up any existing unit overrides before replacing them. Schedule the first
+move when downloads are idle because it reconnects the tunnel and clients.
+
+```sh
+pm2 save
+install -m 644 scripts/systemd/soullandweb.slice /etc/systemd/system/
+for unit in nginx pm2-root cloudflared; do
+  install -D -m 644 scripts/systemd/60-soullandweb.conf \
+    "/etc/systemd/system/$unit.service.d/60-soullandweb.conf"
+done
+nginx -t
+systemd-analyze verify soullandweb.slice nginx.service pm2-root.service cloudflared.service
+systemctl stop cloudflared nginx pm2-root
+systemctl daemon-reload
+systemctl start pm2-root nginx cloudflared
+systemctl show nginx pm2-root cloudflared -p ActiveState -p ControlGroup
+cat /sys/fs/cgroup/soullandweb.slice/{cpu.max,memory.max,memory.swap.max,memory.events}
+```
+
+All three cgroups must be under /soullandweb.slice. Expect cpu.max to read
+`50000 50000`, memory.max `1073741824`, and memory.swap.max `0`. Check
+the Nuxt PID in /proc as well. File cache counts toward memory.current.
+Check memory.events for OOM kills and repeat the public download and
+WebSocket checks above. Routine app updates can use the original PM2
+commands while pm2-root.service is active. If it is down, start it via
+systemctl before using the PM2 CLI so that the daemon inherits the limits.
+
+To roll back, restore the previous drop-ins and slice (remove only the files
+newly installed above), then repeat the stop, daemon-reload, start and
+service checks.
